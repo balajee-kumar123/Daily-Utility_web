@@ -1,9 +1,10 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class QuizApiService {
   // APNA RENDER BACKEND URL YAHAN DALEN (bina last slash '/' ke)
-  static const String baseUrl = 'https://daily-utility-backend.onrender.com';
+  static const String baseUrl = 'http://localhost:5000/api/quiz';
 
   static Future<List> fetchTopics() async {
     final res = await http.get(Uri.parse('$baseUrl/topics'));
@@ -18,10 +19,8 @@ class QuizApiService {
     required String topic,
     required int limit,
   }) async {
-    final uri = Uri.parse('$baseUrl/questions').replace(queryParameters: {
-      'topic': topic,
-      'limit': limit.toString(),
-    });
+    final uri = Uri.parse('$baseUrl/questions')
+        .replace(queryParameters: {'topic': topic, 'limit': limit.toString()});
     final res = await http.get(uri);
     final data = jsonDecode(res.body);
     if (res.statusCode == 200 && data['success'] == true) {
@@ -64,10 +63,7 @@ class QuizApiService {
   }) async {
     final res = await http.post(
       Uri.parse('$baseUrl/bulk-upload'),
-      headers: {
-        'Content-Type': 'application/json',
-        'x-admin-pin': adminPin,
-      },
+      headers: {'Content-Type': 'application/json', 'x-admin-pin': adminPin},
       body: jsonEncode({'questions': questions}),
     );
     final data = jsonDecode(res.body);
