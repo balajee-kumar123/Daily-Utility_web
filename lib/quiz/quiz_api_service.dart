@@ -4,7 +4,8 @@ import 'package:http/http.dart' as http;
 
 class QuizApiService {
   // APNA RENDER BACKEND URL YAHAN DALEN (bina last slash '/' ke)
-  static const String baseUrl = 'https://daily-utility-backend.onrender.com';
+  static const String baseUrl =
+      'https://daily-utility-backend.onrender.com/api/quiz';
 
   static Future<List> fetchTopics() async {
     final res = await http.get(Uri.parse('$baseUrl/topics'));
