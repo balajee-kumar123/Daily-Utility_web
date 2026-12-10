@@ -1,3 +1,4 @@
+import 'quiz/quiz_lobby_screen.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -122,6 +123,15 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       icon: Icons.newspaper_rounded,
       color: const Color(0xFF2563EB),
       screenBuilder: () => const NewsScreen(),
+    ),
+    ToolItem(
+      id: 'ssc_quiz',
+      title: 'SSC CBT Quiz',
+      subtitle: 'Bilingual Timed Mock Tests',
+      category: 'Utilities',
+      icon: Icons.quiz_rounded,
+      color: const Color(0xFF4F46E5),
+      screenBuilder: () => const QuizLobbyScreen(),
     ),
     ToolItem(
       id: 'weather',
