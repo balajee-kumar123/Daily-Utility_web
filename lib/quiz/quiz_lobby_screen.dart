@@ -6,7 +6,10 @@ import 'quiz_exam_screen.dart';
 import 'quiz_admin_screen.dart';
 
 class QuizLobbyScreen extends StatefulWidget {
-  const QuizLobbyScreen({super.key});
+  final String? initialTopic;
+  final String? challengedBy;
+
+  const QuizLobbyScreen({super.key, this.initialTopic, this.challengedBy});
 
   @override
   State<QuizLobbyScreen> createState() => _QuizLobbyScreenState();
@@ -62,7 +65,17 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
       setState(() {
         _topics = list;
         _selectedSubjectFilter = 'All';
-        if (_topics.isNotEmpty) {
+
+        // Agar challenge link se aaye hain toh wahi topic auto-select karo
+        if (widget.initialTopic != null &&
+            _topics.any((t) => t['topic'] == widget.initialTopic)) {
+          final match = _topics.firstWhere(
+            (t) => t['topic'] == widget.initialTopic,
+          );
+          _selectedTopic = match['topic'];
+          _selectedSubject = match['subject'];
+          _selectedSubjectFilter = match['subject'];
+        } else if (_topics.isNotEmpty) {
           _selectedTopic = _topics.first['topic'];
           _selectedSubject = _topics.first['subject'];
         } else {
@@ -203,6 +216,39 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Challenge Banner (Only when opened via Challenge Link)
+                  if (widget.challengedBy != null &&
+                      widget.challengedBy!.trim().isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFF59E0B)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Text('🏆', style: TextStyle(fontSize: 22)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${widget.challengedBy} ne aapko challenge kiya hai! Kya aap inse better score kar sakte hain?',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13.5,
+                                color: Color(0xFF92400E),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
                   Text(
                     _isPracticeMode
                         ? 'SSC Practice Mode'

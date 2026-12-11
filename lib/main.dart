@@ -1,4 +1,5 @@
 import 'quiz/quiz_lobby_screen.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -36,6 +37,17 @@ Future<void> main() async {
 class DailyUtilityHubApp extends StatelessWidget {
   const DailyUtilityHubApp({super.key});
 
+  Widget _getInitialScreen() {
+    final params = Uri.base.queryParameters;
+    if (params['quiz'] == '1') {
+      return QuizLobbyScreen(
+        initialTopic: params['topic'],
+        challengedBy: params['by'],
+      );
+    }
+    return const HomeDashboardScreen();
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -50,7 +62,7 @@ class DailyUtilityHubApp extends StatelessWidget {
         ),
         fontFamily: 'Roboto',
       ),
-      home: const HomeDashboardScreen(),
+      home: _getInitialScreen(),
     );
   }
 }
