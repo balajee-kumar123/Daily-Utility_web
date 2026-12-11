@@ -174,7 +174,7 @@ class _PdfUploadTabState extends State<PdfUploadTab> {
             ),
           ),
           if (_statusMsg != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 15),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
