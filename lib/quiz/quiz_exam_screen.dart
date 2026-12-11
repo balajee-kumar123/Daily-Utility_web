@@ -34,6 +34,7 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
 
   late int _totalSeconds;
   late int _remainingSeconds;
+  int _timeTakenSeconds = 0;
   Timer? _timer;
   bool _isSubmitted = false;
 
@@ -103,6 +104,7 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
       _wrong = w;
       _unattempted = u;
       _score = finalScore;
+      _timeTakenSeconds = timeTaken;
       _isSubmitted = true;
     });
 
@@ -122,6 +124,32 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
         );
       } catch (_) {}
     }
+  }
+
+  void _retryWrongQuestions() {
+    final List wrongQuestions = [];
+    for (int i = 0; i < widget.questions.length; i++) {
+      final correctIdx = widget.questions[i]['correctIndex'];
+      if (_selectedAnswers.containsKey(i) &&
+          _selectedAnswers[i] != correctIdx) {
+        wrongQuestions.add(widget.questions[i]);
+      }
+    }
+    if (wrongQuestions.isEmpty) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => QuizExamScreen(
+          studentName: widget.studentName,
+          subject: widget.subject,
+          topic: '${widget.topic} (Retry)',
+          questions: wrongQuestions,
+          initialHindi: _isHindi,
+          isPracticeMode: true,
+        ),
+      ),
+    );
   }
 
   void _openPalette() {
@@ -340,7 +368,6 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
                       onTap: () {
-                        // Practice Mode mein ek baar select karne ke baad lock rahega
                         if (widget.isPracticeMode && isAnswered) return;
                         setState(() => _selectedAnswers[_currentIndex] = i);
                       },
@@ -523,6 +550,11 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
 
   Widget _buildResultView() {
     final maxScore = widget.questions.length * 2;
+    final int attempted = _correct + _wrong;
+    final double accuracy = attempted > 0
+        ? (_correct / attempted) * 100.0
+        : 0.0;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -552,7 +584,7 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
                   color: Color(0xFF4F46E5),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -565,6 +597,48 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
                   ),
                 ],
               ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 14),
+                child: Divider(color: Color(0xFFE2E8F0)),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _statBadge(
+                    'Accuracy',
+                    '${accuracy.toStringAsFixed(1)}%',
+                    const Color(0xFF0284C7),
+                  ),
+                  if (!widget.isPracticeMode)
+                    _statBadge(
+                      'Time Taken',
+                      _formatTime(_timeTakenSeconds),
+                      const Color(0xFF7C3AED),
+                    ),
+                ],
+              ),
+              if (_wrong > 0) ...[
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFDC2626),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: _retryWrongQuestions,
+                    icon: const Icon(Icons.replay_rounded),
+                    label: Text(
+                      'Retry $_wrong Wrong ${_wrong == 1 ? 'Question' : 'Questions'} (Practice Mode)',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
