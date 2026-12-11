@@ -236,10 +236,11 @@ class _WifiDropScreenState extends State<WifiDropScreen> {
     List<String>? extensions,
   }) async {
     try {
-      final List<fp.PlatformFile> files = await fp.FilePicker.pickFiles(
+      final fp.FilePickerResult? result = await fp.FilePicker.platform.pickFiles(
         type: type,
         allowedExtensions: extensions,
       );
+      final List<fp.PlatformFile> files = result?.files ?? [];
 
       if (files.isNotEmpty) {
         final fp.PlatformFile picked = files.first;
