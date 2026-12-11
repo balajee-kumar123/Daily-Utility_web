@@ -168,9 +168,15 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
     final langData = _isHindi ? challengeQ['hi'] : challengeQ['en'];
     final options = langData['options'] as List;
 
+    final cleanTopic = widget.topic.replaceAll(' (Retry)', '').trim();
+    final encodedTopic = Uri.encodeComponent(cleanTopic);
+    final encodedName = Uri.encodeComponent(widget.studentName);
+    final challengeUrl =
+        'https://daily-utility-web.onrender.com/?quiz=1&topic=$encodedTopic&by=$encodedName';
+
     final String shareText = '''
 🏆 *SSC CBT Quiz Challenge!*
-👤 ${widget.studentName} ne *${widget.subject} (${widget.topic})* mein score kiya:
+👤 ${widget.studentName} ne *${widget.subject} ($cleanTopic)* mein score kiya:
 📊 Score: *${_score.toStringAsFixed(2)} / $maxScore* | 🎯 Accuracy: *${accuracy.toStringAsFixed(1)}%*
 
 🔥 *Aapke liye 1 Sawal:*
@@ -181,7 +187,7 @@ C) ${options[2]}
 D) ${options[3]}
 
 Kya tum is sawal ka sahi jawab de sakte ho ya mere se better score kar sakte ho? 👇
-https://daily-utility-web.onrender.com
+$challengeUrl
 ''';
 
     await Clipboard.setData(ClipboardData(text: shareText.trim()));
