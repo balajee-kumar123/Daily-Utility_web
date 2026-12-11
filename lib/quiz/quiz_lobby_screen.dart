@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'quiz_api_service.dart';
 import 'quiz_exam_screen.dart';
@@ -14,6 +15,7 @@ class QuizLobbyScreen extends StatefulWidget {
 class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
   final TextEditingController _nameController = TextEditingController();
   List _topics = [];
+  String _selectedSubjectFilter = 'All';
   String _selectedTopic = 'All';
   String _selectedSubject = 'All';
   int _selectedLimit = 20;
@@ -25,7 +27,32 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
   @override
   void initState() {
     super.initState();
+    _loadSavedName();
     _loadTopics();
+  }
+
+  Future<void> _loadSavedName() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedName = prefs.getString('quiz_student_name');
+    if (savedName != null && savedName.isNotEmpty && mounted) {
+      setState(() => _nameController.text = savedName);
+    }
+  }
+
+  List<String> get _availableSubjects {
+    final subjects = _topics
+        .map((t) => (t['subject'] ?? '').toString())
+        .where((s) => s.isNotEmpty)
+        .toSet()
+        .toList();
+    return ['All', ...subjects];
+  }
+
+  List get _filteredTopics {
+    if (_selectedSubjectFilter == 'All') return _topics;
+    return _topics
+        .where((t) => t['subject'] == _selectedSubjectFilter)
+        .toList();
   }
 
   Future<void> _loadTopics() async {
@@ -34,9 +61,13 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
       final list = await QuizApiService.fetchTopics();
       setState(() {
         _topics = list;
+        _selectedSubjectFilter = 'All';
         if (_topics.isNotEmpty) {
           _selectedTopic = _topics.first['topic'];
           _selectedSubject = _topics.first['subject'];
+        } else {
+          _selectedTopic = 'All';
+          _selectedSubject = 'All';
         }
       });
     } catch (e) {
@@ -49,6 +80,20 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
     }
   }
 
+  void _onSubjectChanged(String subject) {
+    setState(() {
+      _selectedSubjectFilter = subject;
+      final filtered = _filteredTopics;
+      if (filtered.isNotEmpty) {
+        _selectedTopic = filtered.first['topic'];
+        _selectedSubject = filtered.first['subject'];
+      } else {
+        _selectedTopic = 'All';
+        _selectedSubject = subject;
+      }
+    });
+  }
+
   Future<void> _startExam() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
@@ -59,6 +104,10 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
       );
       return;
     }
+
+    // Save name for next time
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('quiz_student_name', name);
 
     setState(() => _startingExam = true);
     try {
@@ -105,6 +154,12 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final filteredTopics = _filteredTopics;
+    final dropdownValue =
+        filteredTopics.any((t) => t['topic'] == _selectedTopic)
+        ? _selectedTopic
+        : 'All';
+
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
       appBar: AppBar(
@@ -193,6 +248,40 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
                   ),
                   const SizedBox(height: 18),
 
+                  // Subject Filter Chips
+                  if (!_loadingTopics && _availableSubjects.length > 1) ...[
+                    const Text(
+                      'Filter by Subject',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF334155),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _availableSubjects.map((subj) {
+                        final selected = _selectedSubjectFilter == subj;
+                        return ChoiceChip(
+                          label: Text(
+                            subj,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: selected
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A),
+                            ),
+                          ),
+                          selected: selected,
+                          selectedColor: const Color(0xFF0F172A),
+                          onSelected: (_) => _onSubjectChanged(subj),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
+
                   // Topic Selector
                   const Text(
                     'Select Topic',
@@ -205,10 +294,7 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
                   _loadingTopics
                       ? const LinearProgressIndicator()
                       : DropdownButtonFormField<String>(
-                          value:
-                              _topics.any((t) => t['topic'] == _selectedTopic)
-                              ? _selectedTopic
-                              : 'All',
+                          value: dropdownValue,
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: const Color(0xFFF8FAFC),
@@ -217,11 +303,12 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
                             ),
                           ),
                           items: [
-                            const DropdownMenuItem(
-                              value: 'All',
-                              child: Text('All Mixed Topics'),
-                            ),
-                            ..._topics.map(
+                            if (_selectedSubjectFilter == 'All')
+                              const DropdownMenuItem(
+                                value: 'All',
+                                child: Text('All Mixed Topics'),
+                              ),
+                            ...filteredTopics.map(
                               (t) => DropdownMenuItem<String>(
                                 value: t['topic'],
                                 child: Text(
@@ -234,7 +321,7 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
                             if (val == null) return;
                             setState(() {
                               _selectedTopic = val;
-                              final match = _topics.where(
+                              final match = filteredTopics.where(
                                 (t) => t['topic'] == val,
                               );
                               _selectedSubject = match.isNotEmpty

@@ -1,7 +1,6 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
+import 'package:flutter/services.dart';
 import 'quiz_api_service.dart';
 
 class QuizExamScreen extends StatefulWidget {
@@ -47,7 +46,6 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
   void initState() {
     super.initState();
     _isHindi = widget.initialHindi;
-    // SSC Pace: 45 seconds per question (Only for Exam Mode)
     _totalSeconds = widget.questions.length * 45;
     _remainingSeconds = _totalSeconds;
     if (!widget.isPracticeMode) {
@@ -95,9 +93,8 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
     }
 
     final finalScore = (c * 2.0) - (w * 0.5);
-    final timeTaken = widget.isPracticeMode
-        ? 0
-        : (_totalSeconds - _remainingSeconds);
+    final timeTaken =
+        widget.isPracticeMode ? 0 : (_totalSeconds - _remainingSeconds);
 
     setState(() {
       _correct = c;
@@ -108,7 +105,6 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
       _isSubmitted = true;
     });
 
-    // Save Student Name + Score to MongoDB silently (Exam Mode only)
     if (!widget.isPracticeMode) {
       try {
         await QuizApiService.submitResult(
@@ -150,6 +146,53 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _copyChallenge() async {
+    final maxScore = widget.questions.length * 2;
+    final int attempted = _correct + _wrong;
+    final double accuracy =
+        attempted > 0 ? (_correct / attempted) * 100.0 : 0.0;
+
+    // Pick 1 tricky/wrong question to challenge friend (fallback to first question)
+    dynamic challengeQ = widget.questions.first;
+    for (int i = 0; i < widget.questions.length; i++) {
+      final correctIdx = widget.questions[i]['correctIndex'];
+      if (_selectedAnswers.containsKey(i) &&
+          _selectedAnswers[i] != correctIdx) {
+        challengeQ = widget.questions[i];
+        break;
+      }
+    }
+
+    final langData = _isHindi ? challengeQ['hi'] : challengeQ['en'];
+    final options = langData['options'] as List;
+
+    final String shareText = '''
+🏆 *SSC CBT Quiz Challenge!*
+👤 ${widget.studentName} ne *${widget.subject} (${widget.topic})* mein score kiya:
+📊 Score: *${_score.toStringAsFixed(2)} / $maxScore* | 🎯 Accuracy: *${accuracy.toStringAsFixed(1)}%*
+
+🔥 *Aapke liye 1 Sawal:*
+Q: ${langData['question']}
+A) ${options[0]}
+B) ${options[1]}
+C) ${options[2]}
+D) ${options[3]}
+
+Kya tum is sawal ka sahi jawab de sakte ho ya mere se better score kar sakte ho? 👇
+https://daily-utility-web.onrender.com
+''';
+
+    await Clipboard.setData(ClipboardData(text: shareText.trim()));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Challenge copied! WhatsApp ya Telegram par paste karo.'),
+          backgroundColor: Color(0xFF16A34A),
+        ),
+      );
+    }
   }
 
   void _openPalette() {
@@ -227,8 +270,8 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
     final String appBarTitle = _isSubmitted
         ? (widget.isPracticeMode ? 'Practice Summary' : 'Exam Result')
         : (widget.isPracticeMode
-              ? 'Practice Mode'
-              : '⏱ ${_formatTime(_remainingSeconds)}');
+            ? 'Practice Mode'
+            : '⏱ ${_formatTime(_remainingSeconds)}');
 
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
@@ -240,7 +283,6 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
-          // LIVE EN / HI LANGUAGE SWITCH
           TextButton(
             onPressed: () => setState(() => _isHindi = !_isHindi),
             child: Container(
@@ -551,9 +593,8 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
   Widget _buildResultView() {
     final maxScore = widget.questions.length * 2;
     final int attempted = _correct + _wrong;
-    final double accuracy = attempted > 0
-        ? (_correct / attempted) * 100.0
-        : 0.0;
+    final double accuracy =
+        attempted > 0 ? (_correct / attempted) * 100.0 : 0.0;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -617,8 +658,28 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF4F46E5),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: _copyChallenge,
+                  icon: const Icon(Icons.share_rounded),
+                  label: const Text(
+                    'Challenge Friends (Copy Score + Q)',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
               if (_wrong > 0) ...[
-                const SizedBox(height: 18),
+                const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
@@ -669,8 +730,8 @@ class _QuizExamScreenState extends State<QuizExamScreen> {
                 color: userIdx == null
                     ? const Color(0xFFCBD5E1)
                     : (isRight
-                          ? const Color(0xFF16A34A)
-                          : const Color(0xFFDC2626)),
+                        ? const Color(0xFF16A34A)
+                        : const Color(0xFFDC2626)),
               ),
             ),
             child: Column(
