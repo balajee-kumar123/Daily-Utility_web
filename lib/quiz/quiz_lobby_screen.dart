@@ -378,8 +378,36 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
                         ),
                   const SizedBox(height: 18),
 
-                  
-                  
+                  // Question Count Chips
+                  const Text(
+                    'Number of Questions',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 10,
+                    children: [50, 100].map((num) {
+                      final selected = _selectedLimit == num;
+                      return ChoiceChip(
+                        label: Text(
+                          '$num Qs',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: selected
+                                ? Colors.white
+                                : const Color(0xFF0F172A),
+                          ),
+                        ),
+                        selected: selected,
+                        selectedColor: const Color(0xFF4F46E5),
+                        onSelected: (_) => setState(() => _selectedLimit = num),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 18),
 
                   // Quiz Mode
                   Row(

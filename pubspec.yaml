@@ -32,7 +32,7 @@ dependencies:
   firebase_auth: 
   cloud_firestore: 
   barcode_widget: ^2.0.4
-  file_picker: ^13.2.0
+  file_picker: ^13.6.1
   url_launcher: ^6.3.3
   flutter_tts: ^4.2.5
   

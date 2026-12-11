@@ -1,6 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
 import 'quiz_api_service.dart';
+import 'pdf_upload_tab.dart';
 
 class QuizAdminScreen extends StatefulWidget {
   const QuizAdminScreen({super.key});
@@ -9,7 +12,8 @@ class QuizAdminScreen extends StatefulWidget {
   State<QuizAdminScreen> createState() => _QuizAdminScreenState();
 }
 
-class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProviderStateMixin {
+class _QuizAdminScreenState extends State<QuizAdminScreen>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _pinController = TextEditingController();
   final TextEditingController _jsonController = TextEditingController();
   late TabController _tabController;
@@ -21,8 +25,16 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _loadResults();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _pinController.dispose();
+    _jsonController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadResults() async {
@@ -30,7 +42,8 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
     try {
       final list = await QuizApiService.fetchResults();
       setState(() => _results = list);
-    } catch (_) {} finally {
+    } catch (_) {
+    } finally {
       if (mounted) setState(() => _loadingResults = false);
     }
   }
@@ -56,11 +69,13 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
       );
       _jsonController.clear();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('✅ $msg')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('✅ $msg')));
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('❌ Error: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('❌ Error: $e')));
       }
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -74,7 +89,10 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
       appBar: AppBar(
         backgroundColor: const Color(0xFF0F172A),
         foregroundColor: Colors.white,
-        title: const Text('Quiz Admin Panel', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Quiz Admin Panel',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: const Color(0xFF38BDF8),
@@ -82,6 +100,7 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
           unselectedLabelColor: const Color(0xFF94A3B8),
           tabs: const [
             Tab(text: 'Bulk Upload JSON'),
+            Tab(text: 'Upload PDF'),
             Tab(text: 'Student Scores'),
           ],
         ),
@@ -89,7 +108,7 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
       body: TabBarView(
         controller: _tabController,
         children: [
-          // TAB 1: BULK UPLOAD
+          // TAB 1: BULK UPLOAD JSON
           SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -102,7 +121,9 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
                     labelText: 'Secret Admin PIN',
                     filled: true,
                     fillColor: Colors.white,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -114,7 +135,9 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
                     alignLabelWithHint: true,
                     filled: true,
                     fillColor: Colors.white,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -123,17 +146,26 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
                     backgroundColor: const Color(0xFF4F46E5),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   onPressed: _uploading ? null : _uploadJson,
                   icon: const Icon(Icons.cloud_upload_rounded),
-                  label: Text(_uploading ? 'Uploading...' : 'Upload Questions to MongoDB'),
+                  label: Text(
+                    _uploading ? 'Uploading...' : 'Upload Questions to MongoDB',
+                  ),
                 ),
               ],
             ),
           ),
 
-          // TAB 2: STUDENT SCORES
+          // TAB 2: UPLOAD PDF
+          const PdfUploadTab(
+            baseUrl: 'https://daily-utility-backend.onrender.com'// <-- Apna asli Render URL daalo (bina aakhiri / ke)
+          ),
+
+          // TAB 3: STUDENT SCORES
           _loadingResults
               ? const Center(child: CircularProgressIndicator())
               : _results.isEmpty
@@ -151,13 +183,28 @@ class _QuizAdminScreenState extends State<QuizAdminScreen> with SingleTickerProv
                             child: ListTile(
                               leading: CircleAvatar(
                                 backgroundColor: const Color(0xFFEEF2FF),
-                                child: Text('#${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF4F46E5))),
+                                child: Text(
+                                  '#${i + 1}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF4F46E5),
+                                  ),
+                                ),
                               ),
-                              title: Text(r['studentName'] ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.w800)),
-                              subtitle: Text('${r['topic']} • Correct: ${r['correct']} | Wrong: ${r['wrong']}'),
+                              title: Text(
+                                r['studentName'] ?? 'Unknown',
+                                style: const TextStyle(fontWeight: FontWeight.w800),
+                              ),
+                              subtitle: Text(
+                                '${r['topic']} • Correct: ${r['correct']} | Wrong: ${r['wrong']}',
+                              ),
                               trailing: Text(
                                 '${r['score']} pts',
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF16A34A)),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF16A34A),
+                                ),
                               ),
                             ),
                           );
