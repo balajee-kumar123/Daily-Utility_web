@@ -389,7 +389,7 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 10,
-                    children: [50, 100].map((num) {
+                    children: [10,20,50, 100].map((num) {
                       final selected = _selectedLimit == num;
                       return ChoiceChip(
                         label: Text(
