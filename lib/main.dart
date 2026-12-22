@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'typing_screen.dart';
+
 // Aapke lib folder ki saari screens ke imports:
 import 'bmi_screen.dart';
 import 'calculator_hub_screen.dart';
@@ -135,6 +137,15 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       icon: Icons.newspaper_rounded,
       color: const Color(0xFF2563EB),
       screenBuilder: () => const NewsScreen(),
+    ),
+    ToolItem(
+      id: 'typing_hub',
+      title: 'Typing Hub',
+      subtitle: 'Speed Test & Word Rush Game',
+      category: 'Utilities',
+      icon: Icons.keyboard_rounded,
+      color: const Color(0xFF0D9488),
+      screenBuilder: () => const TypingScreen(),
     ),
     ToolItem(
       id: 'ssc_quiz',
