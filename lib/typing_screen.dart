@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-// Simple model to store session history
 class TypingRecord {
   final String mode;
   final int wpm;
@@ -58,9 +57,9 @@ class _TypingScreenState extends State<TypingScreen> {
       ),
       builder: (context) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.6,
+          initialChildSize: 0.65,
           minChildSize: 0.4,
-          maxChildSize: 0.85,
+          maxChildSize: 0.9,
           expand: false,
           builder: (_, scrollController) {
             return Padding(
@@ -78,12 +77,12 @@ class _TypingScreenState extends State<TypingScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   const Text(
                     'Typing History & Records',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
@@ -105,7 +104,7 @@ class _TypingScreenState extends State<TypingScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   Expanded(
                     child: _history.isEmpty
                         ? Center(
@@ -250,16 +249,49 @@ class _TypingScreenState extends State<TypingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isCompact = size.width > size.height && size.height < 520;
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         backgroundColor: const Color(0xFFF3F6FC),
         appBar: AppBar(
+          toolbarHeight: isCompact ? 44 : kToolbarHeight,
           foregroundColor: Colors.white,
-          title: const Text(
-            'Typing Hub',
-            style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
-          ),
+          titleSpacing: isCompact ? 0 : null,
+          title: isCompact
+              ? const SizedBox(
+                  height: 44,
+                  child: TabBar(
+                    labelColor: Colors.white,
+                    unselectedLabelColor: Colors.white70,
+                    indicatorColor: Color(0xFFFDE047),
+                    indicatorWeight: 3,
+                    dividerColor: Colors.transparent,
+                    labelPadding: EdgeInsets.symmetric(horizontal: 6),
+                    labelStyle: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    unselectedLabelStyle: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    tabs: [
+                      Tab(text: 'Speed Test'),
+                      Tab(text: 'SSC Exam'),
+                      Tab(text: 'Word Rush'),
+                    ],
+                  ),
+                )
+              : const Text(
+                  'Typing Hub',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
           flexibleSpace: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -278,33 +310,47 @@ class _TypingScreenState extends State<TypingScreen> {
               tooltip: _soundEnabled
                   ? 'Sound/Vibration ON'
                   : 'Sound/Vibration OFF',
+              padding: EdgeInsets.all(isCompact ? 6 : 8),
+              constraints: isCompact
+                  ? const BoxConstraints(minWidth: 36, minHeight: 36)
+                  : null,
               onPressed: () => setState(() => _soundEnabled = !_soundEnabled),
               icon: Icon(
                 _soundEnabled
                     ? Icons.volume_up_rounded
                     : Icons.volume_off_rounded,
+                size: isCompact ? 20 : 24,
               ),
             ),
             IconButton(
               tooltip: 'Typing History & Best WPM',
+              padding: EdgeInsets.all(isCompact ? 6 : 8),
+              constraints: isCompact
+                  ? const BoxConstraints(minWidth: 36, minHeight: 36)
+                  : null,
               onPressed: _showHistorySheet,
-              icon: const Icon(Icons.history_rounded),
+              icon: Icon(Icons.history_rounded, size: isCompact ? 20 : 24),
             ),
           ],
-          bottom: const TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Color(0xFFFDE047),
-            indicatorWeight: 3.5,
-            tabs: [
-              Tab(icon: Icon(Icons.speed_rounded), text: 'Speed Test'),
-              Tab(
-                icon: Icon(Icons.assignment_turned_in_rounded),
-                text: 'SSC Exam',
-              ),
-              Tab(icon: Icon(Icons.sports_esports_rounded), text: 'Word Rush'),
-            ],
-          ),
+          bottom: isCompact
+              ? null
+              : const TabBar(
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.white70,
+                  indicatorColor: Color(0xFFFDE047),
+                  indicatorWeight: 3.5,
+                  tabs: [
+                    Tab(icon: Icon(Icons.speed_rounded), text: 'Speed Test'),
+                    Tab(
+                      icon: Icon(Icons.assignment_turned_in_rounded),
+                      text: 'SSC Exam',
+                    ),
+                    Tab(
+                      icon: Icon(Icons.sports_esports_rounded),
+                      text: 'Word Rush',
+                    ),
+                  ],
+                ),
         ),
         body: TabBarView(
           children: [
@@ -322,7 +368,7 @@ class _TypingScreenState extends State<TypingScreen> {
 }
 
 // =========================================================
-// TAB 1: COLORFUL TYPING SPEED TEST (EASY / MEDIUM / HARD)
+// TAB 1: COLORFUL TYPING SPEED TEST (RESPONSIVE)
 // =========================================================
 class _TypingSpeedTab extends StatefulWidget {
   final bool soundEnabled;
@@ -360,7 +406,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
 
   int _selectedDuration = 60;
   int _remainingSeconds = 60;
-  double _fontSize = 22.0;
+  double _fontSize = 20.0;
   Timer? _timer;
   bool _isRunning = false;
   bool _isFinished = false;
@@ -517,7 +563,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
           text: _targetText[i],
           style: TextStyle(
             fontSize: _fontSize,
-            height: 1.7,
+            height: 1.65,
             letterSpacing: 0.4,
             color: color,
             backgroundColor: bgColor,
@@ -531,144 +577,342 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
     return spans;
   }
 
+  Widget _miniFontBtn(String label, VoidCallback? onTap) {
+    return SizedBox(
+      height: 32,
+      width: 38,
+      child: IconButton.filledTonal(
+        padding: EdgeInsets.zero,
+        onPressed: onTap,
+        icon: Text(
+          label,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isLandscape = size.width > size.height;
+
+    final difficultyRow = Row(
+      children: ['Easy', 'Medium', 'Hard'].map((level) {
+        final selected = _difficulty == level;
+        final Color activeColor = level == 'Easy'
+            ? const Color(0xFF16A34A)
+            : level == 'Medium'
+            ? const Color(0xFF4F46E5)
+            : const Color(0xFFDC2626);
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: ChoiceChip(
+              visualDensity: isLandscape
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              materialTapTargetSize: isLandscape
+                  ? MaterialTapTargetSize.shrinkWrap
+                  : MaterialTapTargetSize.padded,
+              labelPadding: EdgeInsets.symmetric(
+                horizontal: isLandscape ? 2 : 6,
+              ),
+              label: Center(
+                child: Text(
+                  level,
+                  style: TextStyle(
+                    fontSize: isLandscape ? 11 : 13,
+                    fontWeight: FontWeight.bold,
+                    color: selected ? Colors.white : Colors.black87,
+                  ),
+                ),
+              ),
+              selected: selected,
+              selectedColor: activeColor,
+              backgroundColor: Colors.white,
+              onSelected: _isRunning
+                  ? null
+                  : (_) {
+                      setState(() {
+                        _difficulty = level;
+                        _pickText();
+                        _controller.clear();
+                        _isFinished = false;
+                      });
+                    },
+            ),
+          ),
+        );
+      }).toList(),
+    );
+
+    final timerChips = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [30, 60, 120].map((sec) {
+        final selected = _selectedDuration == sec;
+        return Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: ChoiceChip(
+            visualDensity: isLandscape
+                ? VisualDensity.compact
+                : VisualDensity.standard,
+            materialTapTargetSize: isLandscape
+                ? MaterialTapTargetSize.shrinkWrap
+                : MaterialTapTargetSize.padded,
+            labelPadding: EdgeInsets.symmetric(horizontal: isLandscape ? 4 : 6),
+            label: Text(
+              '${sec}s',
+              style: TextStyle(
+                fontSize: isLandscape ? 11 : 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            selected: selected,
+            selectedColor: const Color(0xFFEEF2FF),
+            onSelected: _isRunning
+                ? null
+                : (_) {
+                    setState(() {
+                      _selectedDuration = sec;
+                      _remainingSeconds = sec;
+                    });
+                  },
+          ),
+        );
+      }).toList(),
+    );
+
+    final statsRow = Row(
+      children: [
+        _colorStatCard(
+          'Time',
+          '${_remainingSeconds}s',
+          const Color(0xFF4F46E5),
+          const Color(0xFFEEF2FF),
+          isLandscape,
+        ),
+        _colorStatCard(
+          'WPM',
+          '$_wpm',
+          const Color(0xFF0D9488),
+          const Color(0xFFCCFBF1),
+          isLandscape,
+        ),
+        _colorStatCard(
+          'Acc',
+          '${_accuracy.toStringAsFixed(0)}%',
+          const Color(0xFFD97706),
+          const Color(0xFFFEF3C7),
+          isLandscape,
+        ),
+        _colorStatCard(
+          'Err',
+          '$_mistakes',
+          const Color(0xFFDC2626),
+          const Color(0xFFFEE2E2),
+          isLandscape,
+        ),
+      ],
+    );
+
+    final inputBox = TextField(
+      controller: _controller,
+      focusNode: _focusNode,
+      enabled: !_isFinished,
+      minLines: isLandscape ? 2 : 3,
+      maxLines: isLandscape ? 3 : 4,
+      style: TextStyle(fontSize: isLandscape ? 15 : 18, color: Colors.black87),
+      autocorrect: false,
+      enableSuggestions: false,
+      onChanged: _onTextChanged,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: Colors.white,
+        isDense: isLandscape,
+        contentPadding: EdgeInsets.all(isLandscape ? 10 : 14),
+        hintText: 'Yahan type karna shuru karo...',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF4F46E5), width: 2),
+        ),
+      ),
+    );
+
+    // LANDSCAPE: Paragraph left side + Stats, Typing Box & Controls right side
+    if (isLandscape) {
+      return Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 3,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: const Color(0xFFC7D2FE),
+                    width: 1.5,
+                  ),
+                ),
+                child: SingleChildScrollView(
+                  child: RichText(
+                    text: TextSpan(children: _buildHighlightedText()),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    statsRow,
+                    const SizedBox(height: 6),
+                    inputBox,
+                    if (_isFinished) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          'Done! $_wpm WPM • ${_accuracy.toStringAsFixed(0)}% • $_mistakes Err',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => _resetTest(changeParagraph: false),
+                            icon: const Icon(Icons.refresh_rounded, size: 16),
+                            label: const Text(
+                              'Restart',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF4F46E5),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 6,
+                                horizontal: 6,
+                              ),
+                              minimumSize: const Size(0, 32),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _resetTest(changeParagraph: true),
+                            icon: const Icon(Icons.shuffle_rounded, size: 16),
+                            label: const Text(
+                              'New',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 6,
+                                horizontal: 6,
+                              ),
+                              minimumSize: const Size(0, 32),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        _miniFontBtn(
+                          'A-',
+                          _fontSize > 14
+                              ? () => setState(() => _fontSize -= 2)
+                              : null,
+                        ),
+                        const SizedBox(width: 4),
+                        _miniFontBtn(
+                          'A+',
+                          _fontSize < 32
+                              ? () => setState(() => _fontSize += 2)
+                              : null,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    difficultyRow,
+                    const SizedBox(height: 6),
+                    Center(child: timerChips),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // PORTRAIT: Vertical colorful layout
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Difficulty Selector
-          Row(
-            children: ['Easy', 'Medium', 'Hard'].map((level) {
-              final selected = _difficulty == level;
-              final Color activeColor = level == 'Easy'
-                  ? const Color(0xFF16A34A)
-                  : level == 'Medium'
-                  ? const Color(0xFF4F46E5)
-                  : const Color(0xFFDC2626);
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceChip(
-                    label: Center(
-                      child: Text(
-                        level,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: selected ? Colors.white : Colors.black87,
-                        ),
-                      ),
-                    ),
-                    selected: selected,
-                    selectedColor: activeColor,
-                    backgroundColor: Colors.white,
-                    onSelected: _isRunning
-                        ? null
-                        : (_) {
-                            setState(() {
-                              _difficulty = level;
-                              _pickText();
-                              _controller.clear();
-                              _isFinished = false;
-                            });
-                          },
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
+          difficultyRow,
           const SizedBox(height: 10),
-
-          // Timer & Font Size Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [30, 60, 120].map((sec) {
-                  final selected = _selectedDuration == sec;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      label: Text(
-                        '${sec}s',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      selected: selected,
-                      selectedColor: const Color(0xFFEEF2FF),
-                      onSelected: _isRunning
-                          ? null
-                          : (_) {
-                              setState(() {
-                                _selectedDuration = sec;
-                                _remainingSeconds = sec;
-                              });
-                            },
-                    ),
-                  );
-                }).toList(),
-              ),
+              timerChips,
               Row(
                 children: [
-                  IconButton.filledTonal(
-                    onPressed: _fontSize > 16
+                  _miniFontBtn(
+                    'A-',
+                    _fontSize > 14
                         ? () => setState(() => _fontSize -= 2)
                         : null,
-                    icon: const Text(
-                      'A-',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
                   ),
                   const SizedBox(width: 6),
-                  IconButton.filledTonal(
-                    onPressed: _fontSize < 32
+                  _miniFontBtn(
+                    'A+',
+                    _fontSize < 32
                         ? () => setState(() => _fontSize += 2)
                         : null,
-                    icon: const Text(
-                      'A+',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
                   ),
                 ],
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          statsRow,
           const SizedBox(height: 14),
-
-          // Colorful Stat Cards
-          Row(
-            children: [
-              _colorStatCard(
-                'Time',
-                '${_remainingSeconds}s',
-                const Color(0xFF4F46E5),
-                const Color(0xFFEEF2FF),
-              ),
-              _colorStatCard(
-                'WPM',
-                '$_wpm',
-                const Color(0xFF0D9488),
-                const Color(0xFFCCFBF1),
-              ),
-              _colorStatCard(
-                'Accuracy',
-                '${_accuracy.toStringAsFixed(0)}%',
-                const Color(0xFFD97706),
-                const Color(0xFFFEF3C7),
-              ),
-              _colorStatCard(
-                'Mistakes',
-                '$_mistakes',
-                const Color(0xFFDC2626),
-                const Color(0xFFFEE2E2),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Target Paragraph Box
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
@@ -683,65 +927,38 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
             ),
             child: RichText(text: TextSpan(children: _buildHighlightedText())),
           ),
-          const SizedBox(height: 16),
-
-          // Input Box
-          TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            enabled: !_isFinished,
-            maxLines: 3,
-            style: const TextStyle(fontSize: 18, color: Colors.black87),
-            autocorrect: false,
-            enableSuggestions: false,
-            onChanged: _onTextChanged,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              hintText: 'Yahan type karna shuru karo...',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: Color(0xFF4F46E5),
-                  width: 2,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          if (_isFinished)
+          const SizedBox(height: 14),
+          inputBox,
+          const SizedBox(height: 14),
+          if (_isFinished) ...[
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
                 children: [
                   const Text(
                     'Test Complete! Saved to History',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     'Speed: $_wpm WPM  •  Accuracy: ${_accuracy.toStringAsFixed(1)}%  •  Mistakes: $_mistakes',
-                    style: const TextStyle(fontSize: 14, color: Colors.white),
+                    style: const TextStyle(fontSize: 13, color: Colors.white),
                   ),
                 ],
               ),
             ),
-
-          const SizedBox(height: 14),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
               Expanded(
@@ -780,14 +997,23 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
     );
   }
 
-  Widget _colorStatCard(String label, String value, Color color, Color bg) {
+  Widget _colorStatCard(
+    String label,
+    String value,
+    Color color,
+    Color bg,
+    bool compact,
+  ) {
     return Expanded(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        margin: EdgeInsets.symmetric(horizontal: compact ? 2 : 4),
+        padding: EdgeInsets.symmetric(
+          vertical: compact ? 5 : 10,
+          horizontal: 4,
+        ),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(compact ? 8 : 14),
           border: Border.all(color: color.withOpacity(0.25)),
         ),
         child: Column(
@@ -795,16 +1021,15 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
             Text(
               value,
               style: TextStyle(
-                fontSize: 19,
+                fontSize: compact ? 13 : 18,
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
             ),
-            const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: compact ? 9 : 11,
                 fontWeight: FontWeight.w600,
                 color: color,
               ),
@@ -817,7 +1042,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
 }
 
 // =========================================================
-// TAB 2: SSC / RAILWAY OFFICIAL CBT EXAM MODE
+// TAB 2: SSC / RAILWAY OFFICIAL CBT EXAM MODE (RESPONSIVE)
 // =========================================================
 class _SscExamTab extends StatefulWidget {
   final bool soundEnabled;
@@ -836,12 +1061,12 @@ class _SscExamTabState extends State<_SscExamTab> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
-  int _examMinutes = 10; // 10 or 15 min
+  int _examMinutes = 10;
   int _remainingSeconds = 600;
   bool _backspaceLocked = true;
   bool _isRunning = false;
   bool _isFinished = false;
-  double _fontSize = 20.0;
+  double _fontSize = 19.0;
   String _lastText = '';
   Timer? _timer;
 
@@ -894,7 +1119,6 @@ class _SscExamTabState extends State<_SscExamTab> {
   void _onExamInput(String value) {
     if (!_isRunning || _isFinished) return;
 
-    // Backspace Lock Enforcement
     if (_backspaceLocked && value.length < _lastText.length) {
       if (widget.soundEnabled) HapticFeedback.heavyImpact();
       _controller.value = TextEditingValue(
@@ -965,277 +1189,376 @@ class _SscExamTabState extends State<_SscExamTab> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isLandscape = size.width > size.height;
+
+    final headerBar = Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: isLandscape ? 6 : 12,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E3A8A),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'SSC DEST / CBT TYPING TEST',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: isLandscape ? 12 : 14,
+                  ),
+                ),
+                Text(
+                  'Target: 35 WPM • Error Limit: < 5%',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: isLandscape ? 10 : 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: isLandscape ? 10 : 14,
+              vertical: isLandscape ? 4 : 7,
+            ),
+            decoration: BoxDecoration(
+              color: _remainingSeconds < 60
+                  ? Colors.red
+                  : const Color(0xFFFDE047),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              _formatTime(_remainingSeconds),
+              style: TextStyle(
+                fontSize: isLandscape ? 15 : 18,
+                fontWeight: FontWeight.bold,
+                color: _remainingSeconds < 60 ? Colors.white : Colors.black,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final metricsRow = Row(
+      children: [
+        _examStat('Keys', '$_keystrokes', const Color(0xFF1E3A8A), isLandscape),
+        _examStat('Net WPM', '$_netWpm', const Color(0xFF0D9488), isLandscape),
+        _examStat(
+          'Error %',
+          '${_errorPercent.toStringAsFixed(1)}%',
+          _errorPercent > 5 ? Colors.red : const Color(0xFFD97706),
+          isLandscape,
+        ),
+      ],
+    );
+
+    final passageBox = Container(
+      padding: EdgeInsets.all(isLandscape ? 12 : 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF1E3A8A), width: 1.5),
+      ),
+      child: SingleChildScrollView(
+        child: Text(
+          _sscPassage,
+          style: TextStyle(
+            fontSize: _fontSize,
+            height: 1.6,
+            color: const Color(0xFF111827),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+
+    final inputBox = TextField(
+      controller: _controller,
+      focusNode: _focusNode,
+      enabled: _isRunning && !_isFinished,
+      minLines: isLandscape ? 2 : 4,
+      maxLines: isLandscape ? 3 : 6,
+      style: TextStyle(fontSize: isLandscape ? 15 : 18, height: 1.4),
+      autocorrect: false,
+      enableSuggestions: false,
+      onChanged: _onExamInput,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: Colors.white,
+        isDense: isLandscape,
+        contentPadding: EdgeInsets.all(isLandscape ? 10 : 14),
+        hintText: _isRunning
+            ? (_backspaceLocked
+                  ? 'Backspace LOCKED hai...'
+                  : 'Type passage here...')
+            : 'Start SSC Exam dabao...',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF1E3A8A), width: 2),
+        ),
+      ),
+    );
+
+    final actionButtons = Row(
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: _isRunning ? null : _startExam,
+            icon: Icon(
+              Icons.play_circle_fill_rounded,
+              size: isLandscape ? 16 : 20,
+            ),
+            label: Text(
+              _isFinished ? 'Retake' : 'Start Exam',
+              style: TextStyle(fontSize: isLandscape ? 12 : 14),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1E3A8A),
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(vertical: isLandscape ? 8 : 13),
+              minimumSize: isLandscape ? const Size(0, 34) : null,
+              tapTargetSize: isLandscape
+                  ? MaterialTapTargetSize.shrinkWrap
+                  : MaterialTapTargetSize.padded,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+        ),
+        if (_isRunning) ...[
+          const SizedBox(width: 8),
+          Expanded(
+            child: ElevatedButton.icon(
+              onPressed: _submitExam,
+              icon: Icon(
+                Icons.check_circle_rounded,
+                size: isLandscape ? 16 : 20,
+              ),
+              label: Text(
+                'Submit',
+                style: TextStyle(fontSize: isLandscape ? 12 : 14),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF16A34A),
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(vertical: isLandscape ? 8 : 13),
+                minimumSize: isLandscape ? const Size(0, 34) : null,
+                tapTargetSize: isLandscape
+                    ? MaterialTapTargetSize.shrinkWrap
+                    : MaterialTapTargetSize.padded,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final controlsStrip = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [10, 15].map((m) {
+            return Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: ChoiceChip(
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                label: Text('${m}m', style: const TextStyle(fontSize: 12)),
+                selected: _examMinutes == m,
+                onSelected: _isRunning
+                    ? null
+                    : (_) => setState(() {
+                        _examMinutes = m;
+                        _remainingSeconds = m * 60;
+                      }),
+              ),
+            );
+          }).toList(),
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Lock BS',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
+            Transform.scale(
+              scale: 0.78,
+              child: Switch(
+                value: _backspaceLocked,
+                activeColor: const Color(0xFFDC2626),
+                onChanged: _isRunning
+                    ? null
+                    : (v) => setState(() => _backspaceLocked = v),
+              ),
+            ),
+          ],
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 30,
+              width: 34,
+              child: IconButton.filledTonal(
+                padding: EdgeInsets.zero,
+                onPressed: _fontSize > 14
+                    ? () => setState(() => _fontSize -= 2)
+                    : null,
+                icon: const Text(
+                  'A-',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            SizedBox(
+              height: 30,
+              width: 34,
+              child: IconButton.filledTonal(
+                padding: EdgeInsets.zero,
+                onPressed: _fontSize < 30
+                    ? () => setState(() => _fontSize += 2)
+                    : null,
+                icon: const Text(
+                  'A+',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final resultCard = Container(
+      padding: EdgeInsets.all(isLandscape ? 8 : 14),
+      decoration: BoxDecoration(
+        color: _errorPercent <= 5 && _netWpm >= 30
+            ? const Color(0xFFDCFCE7)
+            : const Color(0xFFFEE2E2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: _errorPercent <= 5 && _netWpm >= 30
+              ? Colors.green
+              : Colors.red,
+        ),
+      ),
+      child: Text(
+        _errorPercent <= 5 && _netWpm >= 30
+            ? 'QUALIFIED! $_netWpm WPM • Err ${_errorPercent.toStringAsFixed(1)}%'
+            : 'NEEDS PRACTICE • $_netWpm WPM • Err ${_errorPercent.toStringAsFixed(1)}%',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: isLandscape ? 12 : 14,
+          fontWeight: FontWeight.bold,
+          color: _errorPercent <= 5 && _netWpm >= 30
+              ? const Color(0xFF15803D)
+              : const Color(0xFFB91C1C),
+        ),
+      ),
+    );
+
+    if (isLandscape) {
+      return Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  headerBar,
+                  const SizedBox(height: 6),
+                  Expanded(child: passageBox),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    metricsRow,
+                    const SizedBox(height: 6),
+                    inputBox,
+                    const SizedBox(height: 6),
+                    actionButtons,
+                    const SizedBox(height: 6),
+                    controlsStrip,
+                    if (_isFinished) ...[const SizedBox(height: 6), resultCard],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Official SSC Exam Header Bar
+          headerBar,
+          const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E3A8A), // Official Exam Navy Blue
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'SSC DEST / CBT TYPING TEST',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Target: 35 WPM • Error Limit: < 5%',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _remainingSeconds < 60
-                        ? Colors.red
-                        : const Color(0xFFFDE047),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    _formatTime(_remainingSeconds),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: _remainingSeconds < 60
-                          ? Colors.white
-                          : Colors.black,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Exam Controls (Duration + Backspace Lock + Font)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.grey.shade300),
             ),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [10, 15].map((m) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                        label: Text('$m Min'),
-                        selected: _examMinutes == m,
-                        onSelected: _isRunning
-                            ? null
-                            : (_) => setState(() {
-                                _examMinutes = m;
-                                _remainingSeconds = m * 60;
-                              }),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Backspace Lock',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                    Switch(
-                      value: _backspaceLocked,
-                      activeColor: const Color(0xFFDC2626),
-                      onChanged: _isRunning
-                          ? null
-                          : (v) => setState(() => _backspaceLocked = v),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            child: controlsStrip,
           ),
+          const SizedBox(height: 10),
+          metricsRow,
           const SizedBox(height: 12),
-
-          // Exam Metrics Bar
-          Row(
-            children: [
-              _examStat('Keystrokes', '$_keystrokes', const Color(0xFF1E3A8A)),
-              _examStat('Net WPM', '$_netWpm', const Color(0xFF0D9488)),
-              _examStat(
-                'Error %',
-                '${_errorPercent.toStringAsFixed(1)}%',
-                _errorPercent > 5 ? Colors.red : const Color(0xFFD97706),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Official Passage Box (No color hints during exam like real SSC!)
-          Container(
-            height: 190,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB), // Soft exam paper tint
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF1E3A8A), width: 1.5),
-            ),
-            child: SingleChildScrollView(
-              child: Text(
-                _sscPassage,
-                style: TextStyle(
-                  fontSize: _fontSize,
-                  height: 1.65,
-                  color: const Color(0xFF111827),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
+          SizedBox(height: 190, child: passageBox),
           const SizedBox(height: 12),
-
-          // Exam Typing Box
-          TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            enabled: _isRunning && !_isFinished,
-            maxLines: 5,
-            style: const TextStyle(fontSize: 18, height: 1.5),
-            autocorrect: false,
-            enableSuggestions: false,
-            onChanged: _onExamInput,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              hintText: _isRunning
-                  ? (_backspaceLocked
-                        ? 'Backspace LOCKED hai — dhyan se type karo...'
-                        : 'Type the passage above...')
-                  : 'Neeche "Start Exam" button dabao...',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: Color(0xFF1E3A8A),
-                  width: 2,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          if (_isFinished)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: _errorPercent <= 5 && _netWpm >= 30
-                    ? const Color(0xFFDCFCE7)
-                    : const Color(0xFFFEE2E2),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: _errorPercent <= 5 && _netWpm >= 30
-                      ? Colors.green
-                      : Colors.red,
-                ),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    _errorPercent <= 5 && _netWpm >= 30
-                        ? 'QUALIFIED! Bahut Badhiya'
-                        : 'NEEDS PRACTICE (Target: 35 WPM & <5% Error)',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: _errorPercent <= 5 && _netWpm >= 30
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFB91C1C),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Net Speed: $_netWpm WPM  |  Keystrokes: $_keystrokes  |  Error: ${_errorPercent.toStringAsFixed(1)}%',
-                  ),
-                ],
-              ),
-            ),
-
+          inputBox,
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: _isRunning ? null : _startExam,
-                  icon: const Icon(Icons.play_circle_fill_rounded),
-                  label: Text(_isFinished ? 'Retake Exam' : 'Start SSC Exam'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E3A8A),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-              if (_isRunning) ...[
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _submitExam,
-                    icon: const Icon(Icons.check_circle_rounded),
-                    label: const Text('Submit Exam'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF16A34A),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+          if (_isFinished) ...[resultCard, const SizedBox(height: 12)],
+          actionButtons,
         ],
       ),
     );
   }
 
-  Widget _examStat(String label, String value, Color color) {
+  Widget _examStat(String label, String value, Color color, bool compact) {
     return Expanded(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        margin: EdgeInsets.symmetric(horizontal: compact ? 2 : 4),
+        padding: EdgeInsets.symmetric(vertical: compact ? 5 : 10),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(compact ? 8 : 12),
           border: Border.all(color: Colors.grey.shade300),
         ),
         child: Column(
@@ -1243,14 +1566,17 @@ class _SscExamTabState extends State<_SscExamTab> {
             Text(
               value,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: compact ? 13 : 18,
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
             ),
             Text(
               label,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              style: TextStyle(
+                fontSize: compact ? 9 : 11,
+                color: Colors.grey.shade600,
+              ),
             ),
           ],
         ),
@@ -1260,7 +1586,7 @@ class _SscExamTabState extends State<_SscExamTab> {
 }
 
 // =========================================================
-// TAB 3: COLORFUL WORD RUSH TYPING GAME
+// TAB 3: COLORFUL WORD RUSH TYPING GAME (RESPONSIVE)
 // =========================================================
 class _TypingGameTab extends StatefulWidget {
   final bool soundEnabled;
@@ -1399,7 +1725,7 @@ class _TypingGameTabState extends State<_TypingGameTab> {
     });
   }
 
-  List<TextSpan> _buildGameWordSpans() {
+  List<TextSpan> _buildGameWordSpans(double fontSize) {
     final typed = _inputController.text.toLowerCase();
     return List.generate(_currentWord.length, (i) {
       Color color = const Color(0xFF1E293B);
@@ -1411,9 +1737,9 @@ class _TypingGameTabState extends State<_TypingGameTab> {
       return TextSpan(
         text: _currentWord[i],
         style: TextStyle(
-          fontSize: 42,
+          fontSize: fontSize,
           fontWeight: FontWeight.bold,
-          letterSpacing: 3,
+          letterSpacing: 2.5,
           color: color,
         ),
       );
@@ -1422,157 +1748,251 @@ class _TypingGameTabState extends State<_TypingGameTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)],
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Score: $_score',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  '🔥 $_streak',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFFDE047),
-                  ),
-                ),
-                Row(
-                  children: List.generate(
-                    3,
-                    (i) => Icon(
-                      i < _lives
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      color: const Color(0xFFFCA5A5),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Best Score: $_highScore',
-            style: TextStyle(
-              color: Colors.grey.shade700,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 32),
+    final size = MediaQuery.of(context).size;
+    final isLandscape = size.width > size.height;
 
-          if (!_isPlaying) ...[
-            Icon(
-              _isGameOver
-                  ? Icons.sentiment_dissatisfied_rounded
-                  : Icons.rocket_launch_rounded,
-              size: 74,
-              color: const Color(0xFF7C3AED),
+    final topBar = Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: isLandscape ? 8 : 14,
+      ),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)],
+        ),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Score: $_score',
+            style: TextStyle(
+              fontSize: isLandscape ? 15 : 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
-            const SizedBox(height: 14),
-            Text(
-              _isGameOver ? 'Game Over! Score: $_score' : 'Word Rush Challenge',
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+          Text(
+            '🔥 $_streak',
+            style: TextStyle(
+              fontSize: isLandscape ? 14 : 17,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFFFDE047),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Timer khatam hone se pehle word type karo.\nHar sahi word par speed badhti jayegi!',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: Colors.black54),
+          ),
+          Text(
+            'Best: $_highScore',
+            style: TextStyle(
+              fontSize: isLandscape ? 13 : 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.white70,
             ),
-            const SizedBox(height: 28),
-            ElevatedButton.icon(
-              onPressed: _startGame,
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(
-                _isGameOver ? 'Play Again' : 'Start Game',
-                style: const TextStyle(fontSize: 16),
+          ),
+          Row(
+            children: List.generate(
+              3,
+              (i) => Icon(
+                i < _lives
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                color: const Color(0xFFFCA5A5),
+                size: isLandscape ? 20 : 24,
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 36,
-                  vertical: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final startButton = ElevatedButton.icon(
+      onPressed: _startGame,
+      icon: const Icon(Icons.play_arrow_rounded),
+      label: Text(
+        _isGameOver ? 'Play Again' : 'Start Game',
+        style: TextStyle(fontSize: isLandscape ? 15 : 16),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF7C3AED),
+        foregroundColor: Colors.white,
+        padding: EdgeInsets.symmetric(
+          horizontal: isLandscape ? 24 : 36,
+          vertical: isLandscape ? 12 : 16,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
+
+    final progressBar = ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: LinearProgressIndicator(
+        value: _wordTimeLeft.clamp(0.0, 1.0),
+        minHeight: isLandscape ? 10 : 12,
+        backgroundColor: Colors.grey.shade300,
+        color: _wordTimeLeft < 0.3 ? Colors.red : const Color(0xFF0D9488),
+      ),
+    );
+
+    final wordCard = Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isLandscape ? 20 : 32,
+        vertical: isLandscape ? 16 : 22,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFC4B5FD), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF7C3AED).withOpacity(0.12),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(
+        child: RichText(
+          text: TextSpan(children: _buildGameWordSpans(isLandscape ? 32 : 42)),
+        ),
+      ),
+    );
+
+    final gameInput = TextField(
+      controller: _inputController,
+      focusNode: _focusNode,
+      autocorrect: false,
+      enableSuggestions: false,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: isLandscape ? 20 : 24,
+        fontWeight: FontWeight.w600,
+      ),
+      onChanged: _onGameInput,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: Colors.white,
+        hintText: 'Type fast...',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF7C3AED), width: 2),
+        ),
+      ),
+    );
+
+    if (isLandscape) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            topBar,
+            const SizedBox(height: 16),
+            if (!_isPlaying)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                child: Row(
+                  children: [
+                    Icon(
+                      _isGameOver
+                          ? Icons.sentiment_dissatisfied_rounded
+                          : Icons.rocket_launch_rounded,
+                      size: 52,
+                      color: const Color(0xFF7C3AED),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _isGameOver
+                                ? 'Game Over! Score: $_score'
+                                : 'Word Rush Challenge',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Timer khatam hone se pehle word type karo. Speed badhti jayegi!',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    startButton,
+                  ],
                 ),
-              ),
-            ),
-          ] else ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: _wordTimeLeft.clamp(0.0, 1.0),
-                minHeight: 12,
-                backgroundColor: Colors.grey.shade300,
-                color: _wordTimeLeft < 0.3
-                    ? Colors.red
-                    : const Color(0xFF0D9488),
-              ),
-            ),
-            const SizedBox(height: 32),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 22),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFC4B5FD), width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF7C3AED).withOpacity(0.12),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
+              )
+            else ...[
+              progressBar,
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: wordCard),
+                  const SizedBox(width: 14),
+                  Expanded(child: gameInput),
                 ],
               ),
-              child: RichText(text: TextSpan(children: _buildGameWordSpans())),
-            ),
-            const SizedBox(height: 28),
-            TextField(
-              controller: _inputController,
-              focusNode: _focusNode,
-              autocorrect: false,
-              enableSuggestions: false,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-              onChanged: _onGameInput,
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.white,
-                hintText: 'Type fast...',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: Color(0xFF7C3AED),
-                    width: 2,
-                  ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            topBar,
+            const SizedBox(height: 32),
+            if (!_isPlaying) ...[
+              Icon(
+                _isGameOver
+                    ? Icons.sentiment_dissatisfied_rounded
+                    : Icons.rocket_launch_rounded,
+                size: 74,
+                color: const Color(0xFF7C3AED),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                _isGameOver
+                    ? 'Game Over! Score: $_score'
+                    : 'Word Rush Challenge',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
+              const SizedBox(height: 8),
+              const Text(
+                'Timer khatam hone se pehle word type karo.\nHar sahi word par speed badhti jayegi!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15, color: Colors.black54),
+              ),
+              const SizedBox(height: 28),
+              startButton,
+            ] else ...[
+              progressBar,
+              const SizedBox(height: 32),
+              wordCard,
+              const SizedBox(height: 28),
+              gameInput,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
