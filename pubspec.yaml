@@ -23,7 +23,7 @@ dependencies:
   intl: ^0.20.3
   webview_flutter: ^4.8.0
   flutter_dotenv: ^6.0.1
-  file_picker: ^8.1.2
+  file_picker: ^11.0.3
   
   
   

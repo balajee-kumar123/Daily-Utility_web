@@ -236,7 +236,7 @@ class _WifiDropScreenState extends State<WifiDropScreen> {
     List<String>? extensions,
   }) async {
     try {
-      final fp.FilePickerResult? result = await fp.FilePicker.platform.pickFiles(
+      final fp.FilePickerResult? result = await fp.FilePicker.pickFiles(
         type: type,
         allowedExtensions: extensions,
       );
