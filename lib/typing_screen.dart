@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../data/typing_data.dart';
 
 class TypingRecord {
   final String mode;
@@ -30,11 +30,20 @@ class TypingScreen extends StatefulWidget {
 class _TypingScreenState extends State<TypingScreen> {
   final List<TypingRecord> _history = [];
   bool _soundEnabled = true;
+  int _bestRushScore = 0;
 
   void _addRecord(TypingRecord record) {
     setState(() {
       _history.insert(0, record);
     });
+  }
+
+  void _updateBestRushScore(int score) {
+    if (score > _bestRushScore) {
+      setState(() {
+        _bestRushScore = score;
+      });
+    }
   }
 
   int get _bestWpm {
@@ -57,7 +66,7 @@ class _TypingScreenState extends State<TypingScreen> {
       ),
       builder: (context) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.65,
+          initialChildSize: 0.68,
           minChildSize: 0.4,
           maxChildSize: 0.9,
           expand: false,
@@ -78,9 +87,23 @@ class _TypingScreenState extends State<TypingScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Typing History & Records',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Typing History & Records',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      if (_history.isNotEmpty)
+                        TextButton.icon(
+                          onPressed: () {
+                            setState(() => _history.clear());
+                            Navigator.pop(context);
+                          },
+                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                          label: const Text('Clear'),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -93,13 +116,22 @@ class _TypingScreenState extends State<TypingScreen> {
                           const Color(0xFFEEF2FF),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: _summaryPill(
-                          'Best Accuracy',
-                          '${_bestAccuracy.toStringAsFixed(1)}%',
+                          'Best Acc',
+                          '${_bestAccuracy.toStringAsFixed(0)}%',
                           const Color(0xFF0D9488),
                           const Color(0xFFCCFBF1),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _summaryPill(
+                          'Best Rush',
+                          '$_bestRushScore',
+                          const Color(0xFF7C3AED),
+                          const Color(0xFFF3E8FF),
                         ),
                       ),
                     ],
@@ -108,52 +140,67 @@ class _TypingScreenState extends State<TypingScreen> {
                   Expanded(
                     child: _history.isEmpty
                         ? Center(
-                            child: Text(
-                              'Abhi tak koi test complete nahi hua hai.',
-                              style: TextStyle(
-                                color: Colors.grey.shade600,
-                                fontSize: 15,
-                              ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.insights_rounded, size: 48, color: Colors.grey.shade300),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Abhi tak koi test complete nahi hua hai.',
+                                  style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+                                ),
+                              ],
                             ),
                           )
                         : ListView.separated(
                             controller: scrollController,
                             itemCount: _history.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder: (_, __) => const SizedBox(height: 10),
                             itemBuilder: (_, index) {
                               final item = _history[index];
+                              final isSsc = item.mode.startsWith('SSC');
                               return Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF8FAFC),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: Colors.grey.shade200,
-                                  ),
+                                  border: Border.all(color: Colors.grey.shade200),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                    Row(
                                       children: [
-                                        Text(
-                                          item.mode,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
+                                        Container(
+                                          width: 8,
+                                          height: 36,
+                                          decoration: BoxDecoration(
+                                            color: isSsc
+                                                ? const Color(0xFF1E3A8A)
+                                                : const Color(0xFF4F46E5),
+                                            borderRadius: BorderRadius.circular(6),
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          '${item.timeLabel} • Mistakes: ${item.mistakes}',
-                                          style: TextStyle(
-                                            color: Colors.grey.shade600,
-                                            fontSize: 12,
-                                          ),
+                                        const SizedBox(width: 12),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              item.mode,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              '${item.timeLabel} • Mistakes: ${item.mistakes}',
+                                              style: TextStyle(
+                                                color: Colors.grey.shade600,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
@@ -161,14 +208,10 @@ class _TypingScreenState extends State<TypingScreen> {
                                       children: [
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
+                                              horizontal: 10, vertical: 6),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFEEF2FF),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
+                                            borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             '${item.wpm} WPM',
@@ -181,14 +224,10 @@ class _TypingScreenState extends State<TypingScreen> {
                                         const SizedBox(width: 8),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
+                                              horizontal: 10, vertical: 6),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFDCFCE7),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
+                                            borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             '${item.accuracy.toStringAsFixed(0)}%',
@@ -217,30 +256,21 @@ class _TypingScreenState extends State<TypingScreen> {
 
   Widget _summaryPill(String title, String value, Color color, Color bg) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withOpacity(0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+          Text(title, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value,
+                style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -255,10 +285,11 @@ class _TypingScreenState extends State<TypingScreen> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F6FC),
+        backgroundColor: const Color(0xFFF1F5FB),
         appBar: AppBar(
           toolbarHeight: isCompact ? 44 : kToolbarHeight,
           foregroundColor: Colors.white,
+          elevation: 2,
           titleSpacing: isCompact ? 0 : null,
           title: isCompact
               ? const SizedBox(
@@ -270,14 +301,8 @@ class _TypingScreenState extends State<TypingScreen> {
                     indicatorWeight: 3,
                     dividerColor: Colors.transparent,
                     labelPadding: EdgeInsets.symmetric(horizontal: 6),
-                    labelStyle: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    unselectedLabelStyle: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    unselectedLabelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
                     tabs: [
                       Tab(text: 'Speed Test'),
                       Tab(text: 'SSC Exam'),
@@ -287,19 +312,12 @@ class _TypingScreenState extends State<TypingScreen> {
                 )
               : const Text(
                   'Typing Hub',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.4),
                 ),
           flexibleSpace: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  Color(0xFF4F46E5),
-                  Color(0xFF7C3AED),
-                  Color(0xFF0D9488),
-                ],
+                colors: [Color(0xFF3730A3), Color(0xFF7C3AED), Color(0xFF0D9488)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -307,23 +325,19 @@ class _TypingScreenState extends State<TypingScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: _soundEnabled
-                  ? 'Sound/Vibration ON'
-                  : 'Sound/Vibration OFF',
+              tooltip: _soundEnabled ? 'Sound/Vibration ON' : 'Sound/Vibration OFF',
               padding: EdgeInsets.all(isCompact ? 6 : 8),
               constraints: isCompact
                   ? const BoxConstraints(minWidth: 36, minHeight: 36)
                   : null,
               onPressed: () => setState(() => _soundEnabled = !_soundEnabled),
               icon: Icon(
-                _soundEnabled
-                    ? Icons.volume_up_rounded
-                    : Icons.volume_off_rounded,
+                _soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
                 size: isCompact ? 20 : 24,
               ),
             ),
             IconButton(
-              tooltip: 'Typing History & Best WPM',
+              tooltip: 'Typing History & Best Scores',
               padding: EdgeInsets.all(isCompact ? 6 : 8),
               constraints: isCompact
                   ? const BoxConstraints(minWidth: 36, minHeight: 36)
@@ -339,16 +353,11 @@ class _TypingScreenState extends State<TypingScreen> {
                   unselectedLabelColor: Colors.white70,
                   indicatorColor: Color(0xFFFDE047),
                   indicatorWeight: 3.5,
+                  dividerColor: Colors.transparent,
                   tabs: [
                     Tab(icon: Icon(Icons.speed_rounded), text: 'Speed Test'),
-                    Tab(
-                      icon: Icon(Icons.assignment_turned_in_rounded),
-                      text: 'SSC Exam',
-                    ),
-                    Tab(
-                      icon: Icon(Icons.sports_esports_rounded),
-                      text: 'Word Rush',
-                    ),
+                    Tab(icon: Icon(Icons.assignment_turned_in_rounded), text: 'SSC Exam'),
+                    Tab(icon: Icon(Icons.sports_esports_rounded), text: 'Word Rush'),
                   ],
                 ),
         ),
@@ -358,8 +367,15 @@ class _TypingScreenState extends State<TypingScreen> {
               soundEnabled: _soundEnabled,
               onComplete: _addRecord,
             ),
-            _SscExamTab(soundEnabled: _soundEnabled, onComplete: _addRecord),
-            _TypingGameTab(soundEnabled: _soundEnabled),
+            _SscExamTab(
+              soundEnabled: _soundEnabled,
+              onComplete: _addRecord,
+            ),
+            _TypingGameTab(
+              soundEnabled: _soundEnabled,
+              bestScore: _bestRushScore,
+              onNewBest: _updateBestRushScore,
+            ),
           ],
         ),
       ),
@@ -368,39 +384,25 @@ class _TypingScreenState extends State<TypingScreen> {
 }
 
 // =========================================================
-// TAB 1: COLORFUL TYPING SPEED TEST (RESPONSIVE)
+// TAB 1: COLORFUL TYPING SPEED TEST (RESPONSIVE + POLISHED)
 // =========================================================
 class _TypingSpeedTab extends StatefulWidget {
   final bool soundEnabled;
   final Function(TypingRecord) onComplete;
 
-  const _TypingSpeedTab({required this.soundEnabled, required this.onComplete});
+  const _TypingSpeedTab({
+    required this.soundEnabled,
+    required this.onComplete,
+  });
 
   @override
   State<_TypingSpeedTab> createState() => _TypingSpeedTabState();
 }
 
 class _TypingSpeedTabState extends State<_TypingSpeedTab> {
-  final Map<String, List<String>> _bank = {
-    'Easy': [
-      "the sun rises in the east and sets in the west every single day with a bright golden light across the clear blue sky",
-      "good habits take time to build but once you practice every morning your speed and focus grow faster than you expect",
-      "learning to type without looking at the keyboard saves hours of effort and makes every computer task feel smooth and easy",
-    ],
-    'Medium': [
-      "Consistency is the key to mastering any skill in life. Whether you are learning to code, preparing for competitive exams, or improving your typing speed, daily practice builds strong muscle memory.",
-      "Patna is one of the oldest continuously inhabited cities in the world, located on the southern bank of the river Ganga. It has a rich history of education, culture, and administration.",
-      "Good software is not just about writing code that works today; it is about writing clean, modular code that is easy to debug and improve tomorrow.",
-    ],
-    'Hard': [
-      "In 2026, SSC CGL & RRB NTPC exams require 35 WPM (10,500 KDPH) with <5% error! Practice symbols like @, #, %, & numbers (0-9) daily.",
-      "Server latency dropped by 42.8% after moving /api/v2/quiz?limit=100 to Node.js v22; CPU usage stayed under 18.5% during peak traffic!",
-      "Order #8492-IN: Total = Rs. 1,499.50 (incl. 18% GST). Please verify email_id@domain.in & PIN: 800001 before 06:30 PM!",
-    ],
-  };
-
+  final Random _random = Random();
   String _difficulty = 'Medium';
-  late String _targetText;
+  String _targetText = '';
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
@@ -422,8 +424,16 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
   }
 
   void _pickText() {
-    final list = _bank[_difficulty]!;
-    _targetText = list[Random().nextInt(list.length)];
+    final list = TypingData.speedTestParagraphs[_difficulty]!;
+    if (list.length == 1) {
+      _targetText = list.first;
+      return;
+    }
+    String next;
+    do {
+      next = list[_random.nextInt(list.length)];
+    } while (next == _targetText);
+    _targetText = next;
   }
 
   @override
@@ -437,6 +447,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
   void _startTimer() {
     _isRunning = true;
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
       if (_remainingSeconds <= 1) {
         _finishTest();
       } else {
@@ -455,7 +466,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
     }
 
     if (widget.soundEnabled && value.isNotEmpty) {
-      int idx = value.length - 1;
+      final idx = value.length - 1;
       if (idx < _targetText.length && value[idx] != _targetText[idx]) {
         HapticFeedback.heavyImpact();
       } else {
@@ -488,9 +499,9 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
     _mistakes = wrongChars;
     _accuracy = typed.isEmpty ? 100.0 : (correctChars / typed.length) * 100;
 
-    int elapsedSeconds = _selectedDuration - _remainingSeconds;
+    final elapsedSeconds = _selectedDuration - _remainingSeconds;
     if (elapsedSeconds > 0) {
-      double minutes = elapsedSeconds / 60.0;
+      final minutes = elapsedSeconds / 60.0;
       _wpm = ((correctChars / 5) / minutes).round();
     } else {
       _wpm = 0;
@@ -536,7 +547,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
 
   List<TextSpan> _buildHighlightedText() {
     final typed = _controller.text;
-    List<TextSpan> spans = [];
+    final spans = <TextSpan>[];
 
     for (int i = 0; i < _targetText.length; i++) {
       Color color = const Color(0xFF1E293B);
@@ -564,7 +575,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
           style: TextStyle(
             fontSize: _fontSize,
             height: 1.65,
-            letterSpacing: 0.4,
+            letterSpacing: 0.35,
             color: color,
             backgroundColor: bgColor,
             decoration: decoration,
@@ -584,10 +595,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
       child: IconButton.filledTonal(
         padding: EdgeInsets.zero,
         onPressed: onTap,
-        icon: Text(
-          label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-        ),
+        icon: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
       ),
     );
   }
@@ -596,28 +604,32 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isLandscape = size.width > size.height;
+    final progress = _targetText.isEmpty
+        ? 0.0
+        : (_controller.text.length / _targetText.length).clamp(0.0, 1.0);
+    final diffColor = _difficulty == 'Easy'
+        ? const Color(0xFF16A34A)
+        : _difficulty == 'Medium'
+            ? const Color(0xFF4F46E5)
+            : const Color(0xFFDC2626);
 
     final difficultyRow = Row(
       children: ['Easy', 'Medium', 'Hard'].map((level) {
         final selected = _difficulty == level;
-        final Color activeColor = level == 'Easy'
+        final activeColor = level == 'Easy'
             ? const Color(0xFF16A34A)
             : level == 'Medium'
-            ? const Color(0xFF4F46E5)
-            : const Color(0xFFDC2626);
+                ? const Color(0xFF4F46E5)
+                : const Color(0xFFDC2626);
         return Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: ChoiceChip(
-              visualDensity: isLandscape
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              materialTapTargetSize: isLandscape
-                  ? MaterialTapTargetSize.shrinkWrap
-                  : MaterialTapTargetSize.padded,
-              labelPadding: EdgeInsets.symmetric(
-                horizontal: isLandscape ? 2 : 6,
-              ),
+              showCheckmark: false,
+              visualDensity: isLandscape ? VisualDensity.compact : VisualDensity.standard,
+              materialTapTargetSize:
+                  isLandscape ? MaterialTapTargetSize.shrinkWrap : MaterialTapTargetSize.padded,
+              labelPadding: EdgeInsets.symmetric(horizontal: isLandscape ? 2 : 6),
               label: Center(
                 child: Text(
                   level,
@@ -631,6 +643,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
               selected: selected,
               selectedColor: activeColor,
               backgroundColor: Colors.white,
+              side: BorderSide(color: selected ? activeColor : Colors.grey.shade300),
               onSelected: _isRunning
                   ? null
                   : (_) {
@@ -654,22 +667,23 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
         return Padding(
           padding: const EdgeInsets.only(right: 4),
           child: ChoiceChip(
-            visualDensity: isLandscape
-                ? VisualDensity.compact
-                : VisualDensity.standard,
-            materialTapTargetSize: isLandscape
-                ? MaterialTapTargetSize.shrinkWrap
-                : MaterialTapTargetSize.padded,
-            labelPadding: EdgeInsets.symmetric(horizontal: isLandscape ? 4 : 6),
+            showCheckmark: false,
+            visualDensity: isLandscape ? VisualDensity.compact : VisualDensity.standard,
+            materialTapTargetSize:
+                isLandscape ? MaterialTapTargetSize.shrinkWrap : MaterialTapTargetSize.padded,
+            labelPadding: EdgeInsets.symmetric(horizontal: isLandscape ? 6 : 8),
             label: Text(
               '${sec}s',
               style: TextStyle(
                 fontSize: isLandscape ? 11 : 13,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
+                color: selected ? const Color(0xFF4338CA) : Colors.black87,
               ),
             ),
             selected: selected,
             selectedColor: const Color(0xFFEEF2FF),
+            backgroundColor: Colors.white,
+            side: BorderSide(color: selected ? const Color(0xFF4F46E5) : Colors.grey.shade300),
             onSelected: _isRunning
                 ? null
                 : (_) {
@@ -685,35 +699,104 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
 
     final statsRow = Row(
       children: [
-        _colorStatCard(
-          'Time',
-          '${_remainingSeconds}s',
-          const Color(0xFF4F46E5),
-          const Color(0xFFEEF2FF),
-          isLandscape,
-        ),
-        _colorStatCard(
-          'WPM',
-          '$_wpm',
-          const Color(0xFF0D9488),
-          const Color(0xFFCCFBF1),
-          isLandscape,
-        ),
-        _colorStatCard(
-          'Acc',
-          '${_accuracy.toStringAsFixed(0)}%',
-          const Color(0xFFD97706),
-          const Color(0xFFFEF3C7),
-          isLandscape,
-        ),
-        _colorStatCard(
-          'Err',
-          '$_mistakes',
-          const Color(0xFFDC2626),
-          const Color(0xFFFEE2E2),
-          isLandscape,
-        ),
+        _colorStatCard('Time', '${_remainingSeconds}s', const Color(0xFF4F46E5),
+            const Color(0xFFEEF2FF), isLandscape),
+        _colorStatCard('WPM', '$_wpm', const Color(0xFF0D9488),
+            const Color(0xFFCCFBF1), isLandscape),
+        _colorStatCard('Acc', '${_accuracy.toStringAsFixed(0)}%', const Color(0xFFD97706),
+            const Color(0xFFFEF3C7), isLandscape),
+        _colorStatCard('Err', '$_mistakes', const Color(0xFFDC2626),
+            const Color(0xFFFEE2E2), isLandscape),
       ],
+    );
+
+    final paragraphCard = Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: diffColor.withOpacity(0.28), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: diffColor.withOpacity(0.07),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(12, isLandscape ? 6 : 10, 12, 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: diffColor.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _difficulty.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: diffColor,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _isFinished
+                          ? 'Done'
+                          : _isRunning
+                              ? 'Typing...'
+                              : 'Ready',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _isRunning ? const Color(0xFF0D9488) : Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  '${(progress * 100).round()}%',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ClipRRect(
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 4,
+              backgroundColor: Colors.grey.shade200,
+              color: diffColor,
+            ),
+          ),
+          if (isLandscape)
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(12),
+                child: RichText(text: TextSpan(children: _buildHighlightedText())),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: RichText(text: TextSpan(children: _buildHighlightedText())),
+            ),
+        ],
+      ),
     );
 
     final inputBox = TextField(
@@ -732,40 +815,25 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
         isDense: isLandscape,
         contentPadding: EdgeInsets.all(isLandscape ? 10 : 14),
         hintText: 'Yahan type karna shuru karo...',
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF4F46E5), width: 2),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: diffColor, width: 2),
         ),
       ),
     );
 
-    // LANDSCAPE: Paragraph left side + Stats, Typing Box & Controls right side
     if (isLandscape) {
       return Padding(
         padding: const EdgeInsets.all(8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              flex: 3,
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: const Color(0xFFC7D2FE),
-                    width: 1.5,
-                  ),
-                ),
-                child: SingleChildScrollView(
-                  child: RichText(
-                    text: TextSpan(children: _buildHighlightedText()),
-                  ),
-                ),
-              ),
-            ),
+            Expanded(flex: 3, child: paragraphCard),
             const SizedBox(width: 8),
             Expanded(
               flex: 2,
@@ -779,10 +847,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
                     if (_isFinished) ...[
                       const SizedBox(height: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
@@ -807,22 +872,14 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
                           child: ElevatedButton.icon(
                             onPressed: () => _resetTest(changeParagraph: false),
                             icon: const Icon(Icons.refresh_rounded, size: 16),
-                            label: const Text(
-                              'Restart',
-                              style: TextStyle(fontSize: 12),
-                            ),
+                            label: const Text('Restart', style: TextStyle(fontSize: 12)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF4F46E5),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 6,
-                                horizontal: 6,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
                               minimumSize: const Size(0, 32),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
                         ),
@@ -831,36 +888,24 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
                           child: OutlinedButton.icon(
                             onPressed: () => _resetTest(changeParagraph: true),
                             icon: const Icon(Icons.shuffle_rounded, size: 16),
-                            label: const Text(
-                              'New',
-                              style: TextStyle(fontSize: 12),
-                            ),
+                            label: const Text('New', style: TextStyle(fontSize: 12)),
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 6,
-                                horizontal: 6,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
                               minimumSize: const Size(0, 32),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
                         ),
                         const SizedBox(width: 4),
                         _miniFontBtn(
                           'A-',
-                          _fontSize > 14
-                              ? () => setState(() => _fontSize -= 2)
-                              : null,
+                          _fontSize > 14 ? () => setState(() => _fontSize -= 2) : null,
                         ),
                         const SizedBox(width: 4),
                         _miniFontBtn(
                           'A+',
-                          _fontSize < 32
-                              ? () => setState(() => _fontSize += 2)
-                              : null,
+                          _fontSize < 32 ? () => setState(() => _fontSize += 2) : null,
                         ),
                       ],
                     ),
@@ -877,7 +922,6 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
       );
     }
 
-    // PORTRAIT: Vertical colorful layout
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -893,16 +937,12 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
                 children: [
                   _miniFontBtn(
                     'A-',
-                    _fontSize > 14
-                        ? () => setState(() => _fontSize -= 2)
-                        : null,
+                    _fontSize > 14 ? () => setState(() => _fontSize -= 2) : null,
                   ),
                   const SizedBox(width: 6),
                   _miniFontBtn(
                     'A+',
-                    _fontSize < 32
-                        ? () => setState(() => _fontSize += 2)
-                        : null,
+                    _fontSize < 32 ? () => setState(() => _fontSize += 2) : null,
                   ),
                 ],
               ),
@@ -911,22 +951,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
           const SizedBox(height: 12),
           statsRow,
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFC7D2FE), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF4F46E5).withOpacity(0.06),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: RichText(text: TextSpan(children: _buildHighlightedText())),
-          ),
+          paragraphCard,
           const SizedBox(height: 14),
           inputBox,
           const SizedBox(height: 14),
@@ -943,11 +968,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
                 children: [
                   const Text(
                     'Test Complete! Saved to History',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -970,9 +991,7 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
                     backgroundColor: const Color(0xFF4F46E5),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ),
@@ -983,10 +1002,9 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
                   icon: const Icon(Icons.shuffle_rounded),
                   label: const Text('New Text'),
                   style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ),
@@ -997,20 +1015,11 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
     );
   }
 
-  Widget _colorStatCard(
-    String label,
-    String value,
-    Color color,
-    Color bg,
-    bool compact,
-  ) {
+  Widget _colorStatCard(String label, String value, Color color, Color bg, bool compact) {
     return Expanded(
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: compact ? 2 : 4),
-        padding: EdgeInsets.symmetric(
-          vertical: compact ? 5 : 10,
-          horizontal: 4,
-        ),
+        padding: EdgeInsets.symmetric(vertical: compact ? 5 : 10, horizontal: 4),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(compact ? 8 : 14),
@@ -1042,21 +1051,24 @@ class _TypingSpeedTabState extends State<_TypingSpeedTab> {
 }
 
 // =========================================================
-// TAB 2: SSC / RAILWAY OFFICIAL CBT EXAM MODE (RESPONSIVE)
+// TAB 2: SSC / RAILWAY OFFICIAL CBT EXAM MODE (6 PASSAGES)
 // =========================================================
 class _SscExamTab extends StatefulWidget {
   final bool soundEnabled;
   final Function(TypingRecord) onComplete;
 
-  const _SscExamTab({required this.soundEnabled, required this.onComplete});
+  const _SscExamTab({
+    required this.soundEnabled,
+    required this.onComplete,
+  });
 
   @override
   State<_SscExamTab> createState() => _SscExamTabState();
 }
 
 class _SscExamTabState extends State<_SscExamTab> {
-  final String _sscPassage =
-      "The Constitution of India is the supreme law of the country. It lays down the framework defining fundamental political principles, establishes the structure, procedures, powers, and duties of government institutions, and sets out fundamental rights, directive principles, and the duties of citizens. It is the longest written constitution of any sovereign country in the world. Public administration plays a vital role in implementing government policies effectively across rural and urban regions. Transparency, accountability, and digital governance have significantly improved public service delivery in recent years. Citizens can now access essential services online with greater speed and accuracy than ever before.";
+  int _passageIndex = 0;
+  SscPassage get _currentPassage => TypingData.sscPassages[_passageIndex];
 
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
@@ -1089,6 +1101,21 @@ class _SscExamTabState extends State<_SscExamTab> {
     return '$m:$s';
   }
 
+  void _nextPassage() {
+    if (_isRunning) return;
+    setState(() {
+      _passageIndex = (_passageIndex + 1) % TypingData.sscPassages.length;
+      _controller.clear();
+      _lastText = '';
+      _isFinished = false;
+      _keystrokes = 0;
+      _mistakes = 0;
+      _netWpm = 0;
+      _errorPercent = 0.0;
+      _remainingSeconds = _examMinutes * 60;
+    });
+  }
+
   void _startExam() {
     _timer?.cancel();
     setState(() {
@@ -1105,6 +1132,7 @@ class _SscExamTabState extends State<_SscExamTab> {
     _focusNode.requestFocus();
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
       if (_remainingSeconds <= 1) {
         _submitExam();
       } else {
@@ -1141,16 +1169,17 @@ class _SscExamTabState extends State<_SscExamTab> {
       _calculateExamStats(value);
     });
 
-    if (value.length >= _sscPassage.length) {
+    if (value.length >= _currentPassage.text.length) {
       _submitExam();
     }
   }
 
   void _calculateExamStats(String typed) {
+    final target = _currentPassage.text;
     int correct = 0;
     int wrong = 0;
     for (int i = 0; i < typed.length; i++) {
-      if (i < _sscPassage.length && typed[i] == _sscPassage[i]) {
+      if (i < target.length && typed[i] == target[i]) {
         correct++;
       } else {
         wrong++;
@@ -1159,9 +1188,9 @@ class _SscExamTabState extends State<_SscExamTab> {
     _mistakes = wrong;
     _errorPercent = typed.isEmpty ? 0.0 : (wrong / typed.length) * 100;
 
-    int elapsed = (_examMinutes * 60) - _remainingSeconds;
+    final elapsed = (_examMinutes * 60) - _remainingSeconds;
     if (elapsed > 0) {
-      double mins = elapsed / 60.0;
+      final mins = elapsed / 60.0;
       _netWpm = max(0, (((correct - wrong) / 5) / mins).round());
     }
   }
@@ -1177,7 +1206,7 @@ class _SscExamTabState extends State<_SscExamTab> {
     final now = TimeOfDay.now();
     widget.onComplete(
       TypingRecord(
-        mode: 'SSC Exam (${_examMinutes}m)',
+        mode: 'SSC Exam (${_examMinutes}m • P${_passageIndex + 1})',
         wpm: _netWpm,
         accuracy: max(0, 100 - _errorPercent),
         mistakes: _mistakes,
@@ -1191,14 +1220,14 @@ class _SscExamTabState extends State<_SscExamTab> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isLandscape = size.width > size.height;
+    final progress = (_controller.text.length / _currentPassage.text.length).clamp(0.0, 1.0);
 
     final headerBar = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: isLandscape ? 6 : 12,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: isLandscape ? 6 : 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E3A8A),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1E3A8A), Color(0xFF1D4ED8)],
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1209,38 +1238,44 @@ class _SscExamTabState extends State<_SscExamTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'SSC DEST / CBT TYPING TEST',
+                  'SSC DEST / CBT • Passage ${_passageIndex + 1}/${TypingData.sscPassages.length}',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: isLandscape ? 12 : 14,
+                    fontSize: isLandscape ? 11 : 13,
                   ),
                 ),
                 Text(
-                  'Target: 35 WPM • Error Limit: < 5%',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: isLandscape ? 10 : 12,
-                  ),
+                  _currentPassage.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white70, fontSize: isLandscape ? 10 : 12),
                 ),
               ],
             ),
           ),
+          if (!_isRunning)
+            IconButton(
+              tooltip: 'Next SSC Passage',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              onPressed: _nextPassage,
+              icon: const Icon(Icons.skip_next_rounded, color: Colors.white),
+            ),
+          const SizedBox(width: 4),
           Container(
             padding: EdgeInsets.symmetric(
-              horizontal: isLandscape ? 10 : 14,
-              vertical: isLandscape ? 4 : 7,
+              horizontal: isLandscape ? 10 : 12,
+              vertical: isLandscape ? 4 : 6,
             ),
             decoration: BoxDecoration(
-              color: _remainingSeconds < 60
-                  ? Colors.red
-                  : const Color(0xFFFDE047),
+              color: _remainingSeconds < 60 ? Colors.red : const Color(0xFFFDE047),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               _formatTime(_remainingSeconds),
               style: TextStyle(
-                fontSize: isLandscape ? 15 : 18,
+                fontSize: isLandscape ? 14 : 17,
                 fontWeight: FontWeight.bold,
                 color: _remainingSeconds < 60 ? Colors.white : Colors.black,
               ),
@@ -1254,32 +1289,43 @@ class _SscExamTabState extends State<_SscExamTab> {
       children: [
         _examStat('Keys', '$_keystrokes', const Color(0xFF1E3A8A), isLandscape),
         _examStat('Net WPM', '$_netWpm', const Color(0xFF0D9488), isLandscape),
-        _examStat(
-          'Error %',
-          '${_errorPercent.toStringAsFixed(1)}%',
-          _errorPercent > 5 ? Colors.red : const Color(0xFFD97706),
-          isLandscape,
-        ),
+        _examStat('Error %', '${_errorPercent.toStringAsFixed(1)}%',
+            _errorPercent > 5 ? Colors.red : const Color(0xFFD97706), isLandscape),
       ],
     );
 
     final passageBox = Container(
-      padding: EdgeInsets.all(isLandscape ? 12 : 16),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFF1E3A8A), width: 1.5),
       ),
-      child: SingleChildScrollView(
-        child: Text(
-          _sscPassage,
-          style: TextStyle(
-            fontSize: _fontSize,
-            height: 1.6,
-            color: const Color(0xFF111827),
-            fontWeight: FontWeight.w500,
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 4,
+              backgroundColor: Colors.amber.shade100,
+              color: const Color(0xFF1E3A8A),
+            ),
           ),
-        ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(isLandscape ? 12 : 16),
+              child: Text(
+                _currentPassage.text,
+                style: TextStyle(
+                  fontSize: _fontSize,
+                  height: 1.6,
+                  color: const Color(0xFF111827),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
 
@@ -1299,10 +1345,8 @@ class _SscExamTabState extends State<_SscExamTab> {
         isDense: isLandscape,
         contentPadding: EdgeInsets.all(isLandscape ? 10 : 14),
         hintText: _isRunning
-            ? (_backspaceLocked
-                  ? 'Backspace LOCKED hai...'
-                  : 'Type passage here...')
-            : 'Start SSC Exam dabao...',
+            ? (_backspaceLocked ? 'Backspace LOCKED hai — carefully type karo...' : 'Type passage here...')
+            : 'Start Exam dabao...',
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -1316,10 +1360,7 @@ class _SscExamTabState extends State<_SscExamTab> {
         Expanded(
           child: ElevatedButton.icon(
             onPressed: _isRunning ? null : _startExam,
-            icon: Icon(
-              Icons.play_circle_fill_rounded,
-              size: isLandscape ? 16 : 20,
-            ),
+            icon: Icon(Icons.play_circle_fill_rounded, size: isLandscape ? 16 : 20),
             label: Text(
               _isFinished ? 'Retake' : 'Start Exam',
               style: TextStyle(fontSize: isLandscape ? 12 : 14),
@@ -1329,12 +1370,9 @@ class _SscExamTabState extends State<_SscExamTab> {
               foregroundColor: Colors.white,
               padding: EdgeInsets.symmetric(vertical: isLandscape ? 8 : 13),
               minimumSize: isLandscape ? const Size(0, 34) : null,
-              tapTargetSize: isLandscape
-                  ? MaterialTapTargetSize.shrinkWrap
-                  : MaterialTapTargetSize.padded,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+              tapTargetSize:
+                  isLandscape ? MaterialTapTargetSize.shrinkWrap : MaterialTapTargetSize.padded,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
           ),
         ),
@@ -1343,25 +1381,16 @@ class _SscExamTabState extends State<_SscExamTab> {
           Expanded(
             child: ElevatedButton.icon(
               onPressed: _submitExam,
-              icon: Icon(
-                Icons.check_circle_rounded,
-                size: isLandscape ? 16 : 20,
-              ),
-              label: Text(
-                'Submit',
-                style: TextStyle(fontSize: isLandscape ? 12 : 14),
-              ),
+              icon: Icon(Icons.check_circle_rounded, size: isLandscape ? 16 : 20),
+              label: Text('Submit', style: TextStyle(fontSize: isLandscape ? 12 : 14)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF16A34A),
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(vertical: isLandscape ? 8 : 13),
                 minimumSize: isLandscape ? const Size(0, 34) : null,
-                tapTargetSize: isLandscape
-                    ? MaterialTapTargetSize.shrinkWrap
-                    : MaterialTapTargetSize.padded,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                tapTargetSize:
+                    isLandscape ? MaterialTapTargetSize.shrinkWrap : MaterialTapTargetSize.padded,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ),
@@ -1381,17 +1410,18 @@ class _SscExamTabState extends State<_SscExamTab> {
             return Padding(
               padding: const EdgeInsets.only(right: 4),
               child: ChoiceChip(
+                showCheckmark: false,
                 visualDensity: VisualDensity.compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                label: Text('${m}m', style: const TextStyle(fontSize: 12)),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+                label: Text('${m}m', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                 selected: _examMinutes == m,
                 onSelected: _isRunning
                     ? null
                     : (_) => setState(() {
-                        _examMinutes = m;
-                        _remainingSeconds = m * 60;
-                      }),
+                          _examMinutes = m;
+                          _remainingSeconds = m * 60;
+                        }),
               ),
             );
           }).toList(),
@@ -1399,18 +1429,31 @@ class _SscExamTabState extends State<_SscExamTab> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Lock BS',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: _backspaceLocked
+                    ? const Color(0xFFFEE2E2)
+                    : const Color(0xFFDCFCE7),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                _backspaceLocked ? 'BS LOCKED' : 'BS ON',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: _backspaceLocked
+                      ? const Color(0xFFB91C1C)
+                      : const Color(0xFF15803D),
+                ),
+              ),
             ),
             Transform.scale(
               scale: 0.78,
               child: Switch(
                 value: _backspaceLocked,
                 activeColor: const Color(0xFFDC2626),
-                onChanged: _isRunning
-                    ? null
-                    : (v) => setState(() => _backspaceLocked = v),
+                onChanged: _isRunning ? null : (v) => setState(() => _backspaceLocked = v),
               ),
             ),
           ],
@@ -1423,13 +1466,8 @@ class _SscExamTabState extends State<_SscExamTab> {
               width: 34,
               child: IconButton.filledTonal(
                 padding: EdgeInsets.zero,
-                onPressed: _fontSize > 14
-                    ? () => setState(() => _fontSize -= 2)
-                    : null,
-                icon: const Text(
-                  'A-',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                ),
+                onPressed: _fontSize > 14 ? () => setState(() => _fontSize -= 2) : null,
+                icon: const Text('A-', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
               ),
             ),
             const SizedBox(width: 4),
@@ -1438,13 +1476,8 @@ class _SscExamTabState extends State<_SscExamTab> {
               width: 34,
               child: IconButton.filledTonal(
                 padding: EdgeInsets.zero,
-                onPressed: _fontSize < 30
-                    ? () => setState(() => _fontSize += 2)
-                    : null,
-                icon: const Text(
-                  'A+',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                ),
+                onPressed: _fontSize < 30 ? () => setState(() => _fontSize += 2) : null,
+                icon: const Text('A+', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -1460,9 +1493,7 @@ class _SscExamTabState extends State<_SscExamTab> {
             : const Color(0xFFFEE2E2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: _errorPercent <= 5 && _netWpm >= 30
-              ? Colors.green
-              : Colors.red,
+          color: _errorPercent <= 5 && _netWpm >= 30 ? Colors.green : Colors.red,
         ),
       ),
       child: Text(
@@ -1511,7 +1542,10 @@ class _SscExamTabState extends State<_SscExamTab> {
                     actionButtons,
                     const SizedBox(height: 6),
                     controlsStrip,
-                    if (_isFinished) ...[const SizedBox(height: 6), resultCard],
+                    if (_isFinished) ...[
+                      const SizedBox(height: 6),
+                      resultCard,
+                    ],
                   ],
                 ),
               ),
@@ -1540,11 +1574,14 @@ class _SscExamTabState extends State<_SscExamTab> {
           const SizedBox(height: 10),
           metricsRow,
           const SizedBox(height: 12),
-          SizedBox(height: 190, child: passageBox),
+          SizedBox(height: 210, child: passageBox),
           const SizedBox(height: 12),
           inputBox,
           const SizedBox(height: 12),
-          if (_isFinished) ...[resultCard, const SizedBox(height: 12)],
+          if (_isFinished) ...[
+            resultCard,
+            const SizedBox(height: 12),
+          ],
           actionButtons,
         ],
       ),
@@ -1573,10 +1610,7 @@ class _SscExamTabState extends State<_SscExamTab> {
             ),
             Text(
               label,
-              style: TextStyle(
-                fontSize: compact ? 9 : 11,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: compact ? 9 : 11, color: Colors.grey.shade600),
             ),
           ],
         ),
@@ -1586,87 +1620,96 @@ class _SscExamTabState extends State<_SscExamTab> {
 }
 
 // =========================================================
-// TAB 3: COLORFUL WORD RUSH TYPING GAME (RESPONSIVE)
+// TAB 3: WORD RUSH TYPING GAME (280 WORDS + HARD MODE + POLISH)
 // =========================================================
 class _TypingGameTab extends StatefulWidget {
   final bool soundEnabled;
-  const _TypingGameTab({required this.soundEnabled});
+  final int bestScore;
+  final ValueChanged<int> onNewBest;
+
+  const _TypingGameTab({
+    required this.soundEnabled,
+    required this.bestScore,
+    required this.onNewBest,
+  });
 
   @override
   State<_TypingGameTab> createState() => _TypingGameTabState();
 }
 
 class _TypingGameTabState extends State<_TypingGameTab> {
-  final List<String> _wordBank = [
-    'flutter',
-    'python',
-    'server',
-    'coding',
-    'mobile',
-    'screen',
-    'button',
-    'router',
-    'memory',
-    'stream',
-    'widget',
-    'future',
-    'object',
-    'string',
-    'binary',
-    'syntax',
-    'kernel',
-    'branch',
-    'commit',
-    'deploy',
-    'render',
-    'socket',
-    'buffer',
-    'cookie',
-    'layout',
-    'design',
-    'search',
-    'filter',
-    'matrix',
-    'vector',
-    'thread',
-    'docker',
-    'laptop',
-    'signal',
-    'cursor',
-  ];
-
+  final Random _random = Random();
   final TextEditingController _inputController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
+  String _mode = 'All'; // Easy, Medium, Hard, All
   String _currentWord = '';
+  String _currentWordTier = 'Medium';
+
   int _score = 0;
-  int _highScore = 0;
+  int _wordsCleared = 0;
   int _streak = 0;
   int _lives = 3;
   double _wordTimeLeft = 1.0;
-  int _wordDurationMs = 4500;
+  int _wordDurationMs = 5000;
 
   bool _isPlaying = false;
   bool _isGameOver = false;
+  bool _flashSuccess = false;
+  bool _flashError = false;
   Timer? _gameTimer;
+  Timer? _flashTimer;
+
+  int get _level => (_wordsCleared ~/ 5) + 1;
+
+  Color _tierColor(String tier) {
+    switch (tier) {
+      case 'Easy':
+        return const Color(0xFF16A34A);
+      case 'Medium':
+        return const Color(0xFF4F46E5);
+      case 'Hard':
+        return const Color(0xFFDC2626);
+      default:
+        return const Color(0xFF7C3AED);
+    }
+  }
 
   @override
   void dispose() {
     _gameTimer?.cancel();
+    _flashTimer?.cancel();
     _inputController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _triggerFlash({required bool success}) {
+    _flashTimer?.cancel();
+    setState(() {
+      _flashSuccess = success;
+      _flashError = !success;
+    });
+    _flashTimer = Timer(const Duration(milliseconds: 220), () {
+      if (!mounted) return;
+      setState(() {
+        _flashSuccess = false;
+        _flashError = false;
+      });
+    });
   }
 
   void _startGame() {
     _gameTimer?.cancel();
     setState(() {
       _score = 0;
+      _wordsCleared = 0;
       _streak = 0;
       _lives = 3;
-      _wordDurationMs = 4500;
       _isPlaying = true;
       _isGameOver = false;
+      _flashSuccess = false;
+      _flashError = false;
       _inputController.clear();
       _pickNextWord();
     });
@@ -1674,8 +1717,42 @@ class _TypingGameTabState extends State<_TypingGameTab> {
     _startWordTimer();
   }
 
+  void _stopGame() {
+    _gameTimer?.cancel();
+    setState(() {
+      _isPlaying = false;
+      _isGameOver = false;
+      _inputController.clear();
+    });
+  }
+
   void _pickNextWord() {
-    _currentWord = _wordBank[Random().nextInt(_wordBank.length)];
+    String selectedTier;
+    if (_mode == 'All') {
+      const tiers = ['Easy', 'Medium', 'Hard'];
+      selectedTier = tiers[_random.nextInt(tiers.length)];
+    } else {
+      selectedTier = _mode;
+    }
+
+    final list = TypingData.wordRushWords[selectedTier]!;
+    String next;
+    do {
+      next = list[_random.nextInt(list.length)];
+    } while (next == _currentWord && list.length > 1);
+
+    _currentWord = next;
+    _currentWordTier = selectedTier;
+
+    // Word length aur level ke hisaab se fair dynamic timer
+    final extraLetters = max(0, _currentWord.length - 6);
+    final baseMs = selectedTier == 'Hard'
+        ? 5800
+        : selectedTier == 'Medium'
+            ? 4600
+            : 3800;
+    final levelPenalty = (_level - 1) * 260;
+    _wordDurationMs = max(2100, baseMs + (extraLetters * 320) - levelPenalty);
     _wordTimeLeft = 1.0;
   }
 
@@ -1683,6 +1760,7 @@ class _TypingGameTabState extends State<_TypingGameTab> {
     _gameTimer?.cancel();
     const tickMs = 50;
     _gameTimer = Timer.periodic(const Duration(milliseconds: tickMs), (timer) {
+      if (!mounted) return;
       setState(() {
         _wordTimeLeft -= tickMs / _wordDurationMs;
         if (_wordTimeLeft <= 0) {
@@ -1690,6 +1768,7 @@ class _TypingGameTabState extends State<_TypingGameTab> {
           _lives--;
           _streak = 0;
           _inputController.clear();
+          _triggerFlash(success: false);
           if (_lives <= 0) {
             _endGame();
           } else {
@@ -1702,18 +1781,35 @@ class _TypingGameTabState extends State<_TypingGameTab> {
 
   void _onGameInput(String value) {
     if (!_isPlaying) return;
-    if (widget.soundEnabled) HapticFeedback.selectionClick();
-    setState(() {});
-    if (value.trim().toLowerCase() == _currentWord) {
+    final trimmed = value.trim().toLowerCase();
+
+    if (trimmed.isNotEmpty) {
+      final isPrefixValid = _currentWord.startsWith(trimmed);
+      if (!isPrefixValid && widget.soundEnabled) {
+        HapticFeedback.heavyImpact();
+      } else if (widget.soundEnabled) {
+        HapticFeedback.selectionClick();
+      }
+    }
+
+    if (trimmed == _currentWord) {
       if (widget.soundEnabled) SystemSound.play(SystemSoundType.click);
+      final basePts = _currentWordTier == 'Hard'
+          ? 25
+          : _currentWordTier == 'Medium'
+              ? 15
+              : 10;
       setState(() {
         _streak++;
-        _score += 10 + (_streak * 2);
-        if (_score > _highScore) _highScore = _score;
-        _wordDurationMs = max(1800, 4500 - (_score * 8));
+        _wordsCleared++;
+        _score += basePts + min(_streak * 2, 24);
+        widget.onNewBest(_score);
         _inputController.clear();
         _pickNextWord();
       });
+      _triggerFlash(success: true);
+    } else {
+      setState(() {});
     }
   }
 
@@ -1726,21 +1822,29 @@ class _TypingGameTabState extends State<_TypingGameTab> {
   }
 
   List<TextSpan> _buildGameWordSpans(double fontSize) {
-    final typed = _inputController.text.toLowerCase();
+    final typed = _inputController.text.trim().toLowerCase();
     return List.generate(_currentWord.length, (i) {
       Color color = const Color(0xFF1E293B);
+      Color? bg;
       if (i < typed.length) {
-        color = typed[i] == _currentWord[i]
-            ? const Color(0xFF15803D)
-            : const Color(0xFFDC2626);
+        if (typed[i] == _currentWord[i]) {
+          color = const Color(0xFF15803D);
+          bg = const Color(0xFFDCFCE7);
+        } else {
+          color = const Color(0xFFB91C1C);
+          bg = const Color(0xFFFEE2E2);
+        }
+      } else if (i == typed.length) {
+        bg = const Color(0xFFFDE047);
       }
       return TextSpan(
         text: _currentWord[i],
         style: TextStyle(
           fontSize: fontSize,
           fontWeight: FontWeight.bold,
-          letterSpacing: 2.5,
+          letterSpacing: 1.8,
           color: color,
+          backgroundColor: bg,
         ),
       );
     });
@@ -1750,41 +1854,74 @@ class _TypingGameTabState extends State<_TypingGameTab> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isLandscape = size.width > size.height;
+    final typed = _inputController.text.trim().toLowerCase();
+    final hasMismatch = typed.isNotEmpty && !_currentWord.startsWith(typed);
+    final activeTierColor = _tierColor(_currentWordTier);
+    final secondsLeft = ((_wordTimeLeft.clamp(0.0, 1.0) * _wordDurationMs) / 1000);
+
+    // Long hard words ko automatically slightly smaller font do taaki overflow na ho
+    final wordFontSize = isLandscape
+        ? (_currentWord.length >= 13 ? 21.0 : _currentWord.length >= 10 ? 25.0 : 30.0)
+        : (_currentWord.length >= 13 ? 26.0 : _currentWord.length >= 10 ? 31.0 : 38.0);
 
     final topBar = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: isLandscape ? 8 : 14,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: isLandscape ? 7 : 12),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)],
+          colors: [Color(0xFF6D28D9), Color(0xFF4F46E5), Color(0xFF0F766E)],
         ),
         borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6D28D9).withOpacity(0.22),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            'Score: $_score',
-            style: TextStyle(
-              fontSize: isLandscape ? 15 : 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+          Row(
+            children: [
+              Text(
+                'Score: $_score',
+                style: TextStyle(
+                  fontSize: isLandscape ? 14 : 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'LVL $_level',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
           ),
           Text(
             '🔥 $_streak',
             style: TextStyle(
-              fontSize: isLandscape ? 14 : 17,
+              fontSize: isLandscape ? 13 : 16,
               fontWeight: FontWeight.bold,
               color: const Color(0xFFFDE047),
             ),
           ),
           Text(
-            'Best: $_highScore',
+            'Best: ${widget.bestScore}',
             style: TextStyle(
-              fontSize: isLandscape ? 13 : 14,
+              fontSize: isLandscape ? 12 : 13,
               fontWeight: FontWeight.w600,
               color: Colors.white70,
             ),
@@ -1793,11 +1930,9 @@ class _TypingGameTabState extends State<_TypingGameTab> {
             children: List.generate(
               3,
               (i) => Icon(
-                i < _lives
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
+                i < _lives ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: const Color(0xFFFCA5A5),
-                size: isLandscape ? 20 : 24,
+                size: isLandscape ? 18 : 22,
               ),
             ),
           ),
@@ -1805,55 +1940,167 @@ class _TypingGameTabState extends State<_TypingGameTab> {
       ),
     );
 
+    final modeSelector = Row(
+      children: ['All', 'Easy', 'Medium', 'Hard'].map((m) {
+        final selected = _mode == m;
+        final c = _tierColor(m);
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: ChoiceChip(
+              showCheckmark: false,
+              visualDensity: isLandscape ? VisualDensity.compact : VisualDensity.standard,
+              materialTapTargetSize:
+                  isLandscape ? MaterialTapTargetSize.shrinkWrap : MaterialTapTargetSize.padded,
+              labelPadding: EdgeInsets.zero,
+              label: Center(
+                child: Text(
+                  m,
+                  style: TextStyle(
+                    fontSize: isLandscape ? 11 : 13,
+                    fontWeight: FontWeight.bold,
+                    color: selected ? Colors.white : Colors.black87,
+                  ),
+                ),
+              ),
+              selected: selected,
+              selectedColor: c,
+              backgroundColor: Colors.white,
+              side: BorderSide(color: selected ? c : Colors.grey.shade300),
+              onSelected: _isPlaying ? null : (_) => setState(() => _mode = m),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+
     final startButton = ElevatedButton.icon(
       onPressed: _startGame,
       icon: const Icon(Icons.play_arrow_rounded),
       label: Text(
         _isGameOver ? 'Play Again' : 'Start Game',
-        style: TextStyle(fontSize: isLandscape ? 15 : 16),
+        style: TextStyle(fontSize: isLandscape ? 14 : 16, fontWeight: FontWeight.bold),
       ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF7C3AED),
+        backgroundColor: _tierColor(_mode),
         foregroundColor: Colors.white,
         padding: EdgeInsets.symmetric(
-          horizontal: isLandscape ? 24 : 36,
-          vertical: isLandscape ? 12 : 16,
+          horizontal: isLandscape ? 22 : 34,
+          vertical: isLandscape ? 11 : 15,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
 
-    final progressBar = ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: LinearProgressIndicator(
-        value: _wordTimeLeft.clamp(0.0, 1.0),
-        minHeight: isLandscape ? 10 : 12,
-        backgroundColor: Colors.grey.shade300,
-        color: _wordTimeLeft < 0.3 ? Colors.red : const Color(0xFF0D9488),
-      ),
+    final progressBar = Row(
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: _wordTimeLeft.clamp(0.0, 1.0),
+              minHeight: isLandscape ? 9 : 11,
+              backgroundColor: Colors.grey.shade300,
+              color: _wordTimeLeft < 0.3
+                  ? const Color(0xFFDC2626)
+                  : _wordTimeLeft < 0.55
+                      ? const Color(0xFFD97706)
+                      : const Color(0xFF0D9488),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 40,
+          child: Text(
+            '${secondsLeft.toStringAsFixed(1)}s',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: _wordTimeLeft < 0.3 ? const Color(0xFFDC2626) : Colors.black87,
+            ),
+          ),
+        ),
+        if (_isPlaying) ...[
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'Stop Game',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            onPressed: _stopGame,
+            icon: const Icon(Icons.stop_circle_outlined, size: 20, color: Colors.black54),
+          ),
+        ],
+      ],
     );
 
-    final wordCard = Container(
+    final wordCard = AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
       padding: EdgeInsets.symmetric(
-        horizontal: isLandscape ? 20 : 32,
-        vertical: isLandscape ? 16 : 22,
+        horizontal: isLandscape ? 16 : 20,
+        vertical: isLandscape ? 12 : 20,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _flashSuccess
+            ? const Color(0xFFECFDF5)
+            : (_flashError || hasMismatch)
+                ? const Color(0xFFFEF2F2)
+                : Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFC4B5FD), width: 2),
+        border: Border.all(
+          color: _flashSuccess
+              ? const Color(0xFF16A34A)
+              : (_flashError || hasMismatch)
+                  ? const Color(0xFFDC2626)
+                  : activeTierColor.withOpacity(0.45),
+          width: 2.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF7C3AED).withOpacity(0.12),
+            color: activeTierColor.withOpacity(0.12),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Center(
-        child: RichText(
-          text: TextSpan(children: _buildGameWordSpans(isLandscape ? 32 : 42)),
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: activeTierColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  _currentWordTier.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: activeTierColor,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${_currentWord.length} letters',
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              ),
+            ],
+          ),
+          SizedBox(height: isLandscape ? 6 : 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: RichText(
+              text: TextSpan(children: _buildGameWordSpans(wordFontSize)),
+            ),
+          ),
+        ],
       ),
     );
 
@@ -1864,35 +2111,44 @@ class _TypingGameTabState extends State<_TypingGameTab> {
       enableSuggestions: false,
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontSize: isLandscape ? 20 : 24,
+        fontSize: isLandscape ? 19 : 22,
         fontWeight: FontWeight.w600,
+        color: hasMismatch ? const Color(0xFFDC2626) : Colors.black87,
       ),
       onChanged: _onGameInput,
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
-        hintText: 'Type fast...',
+        isDense: isLandscape,
+        contentPadding: EdgeInsets.all(isLandscape ? 12 : 16),
+        hintText: 'Type the word fast...',
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF7C3AED), width: 2),
+          borderSide: BorderSide(
+            color: hasMismatch ? const Color(0xFFDC2626) : activeTierColor,
+            width: 2.2,
+          ),
         ),
       ),
     );
 
     if (isLandscape) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         child: Column(
           children: [
             topBar,
-            const SizedBox(height: 16),
-            if (!_isPlaying)
+            const SizedBox(height: 8),
+            if (!_isPlaying) ...[
+              modeSelector,
+              const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey.shade200),
                 ),
                 child: Row(
                   children: [
@@ -1900,48 +2156,42 @@ class _TypingGameTabState extends State<_TypingGameTab> {
                       _isGameOver
                           ? Icons.sentiment_dissatisfied_rounded
                           : Icons.rocket_launch_rounded,
-                      size: 52,
-                      color: const Color(0xFF7C3AED),
+                      size: 46,
+                      color: _tierColor(_mode),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             _isGameOver
-                                ? 'Game Over! Score: $_score'
-                                : 'Word Rush Challenge',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
+                                ? 'Game Over! Score: $_score • Words: $_wordsCleared'
+                                : 'Word Rush • ${TypingData.allWordRushWords().length} Words',
+                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                           ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Timer khatam hone se pehle word type karo. Speed badhti jayegi!',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.black54,
-                            ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Mode: $_mode — Hard words par +25 points & extra timer!',
+                            style: const TextStyle(fontSize: 12, color: Colors.black54),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 12),
                     startButton,
                   ],
                 ),
-              )
-            else ...[
+              ),
+            ] else ...[
               progressBar,
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(child: wordCard),
-                  const SizedBox(width: 14),
-                  Expanded(child: gameInput),
+                  Expanded(flex: 3, child: wordCard),
+                  const SizedBox(width: 10),
+                  Expanded(flex: 2, child: gameInput),
                 ],
               ),
             ],
@@ -1952,43 +2202,62 @@ class _TypingGameTabState extends State<_TypingGameTab> {
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             topBar,
-            const SizedBox(height: 32),
+            const SizedBox(height: 20),
             if (!_isPlaying) ...[
-              Icon(
-                _isGameOver
-                    ? Icons.sentiment_dissatisfied_rounded
-                    : Icons.rocket_launch_rounded,
-                size: 74,
-                color: const Color(0xFF7C3AED),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                _isGameOver
-                    ? 'Game Over! Score: $_score'
-                    : 'Word Rush Challenge',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+              modeSelector,
+              const SizedBox(height: 24),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: _tierColor(_mode).withOpacity(0.22)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _tierColor(_mode).withOpacity(0.08),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      _isGameOver
+                          ? Icons.sentiment_dissatisfied_rounded
+                          : Icons.rocket_launch_rounded,
+                      size: 68,
+                      color: _tierColor(_mode),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _isGameOver ? 'Game Over! Score: $_score' : 'Word Rush Challenge',
+                      style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _isGameOver
+                          ? 'Aapne $_wordsCleared words clear kiye (Level $_level).'
+                          : '280 words ready! Easy (10), Medium (15), aur Hard (25 pts).\nMode chuno aur speed badhao!',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 14, color: Colors.black54, height: 1.4),
+                    ),
+                    const SizedBox(height: 22),
+                    startButton,
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Timer khatam hone se pehle word type karo.\nHar sahi word par speed badhti jayegi!',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: Colors.black54),
-              ),
-              const SizedBox(height: 28),
-              startButton,
             ] else ...[
               progressBar,
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               wordCard,
-              const SizedBox(height: 28),
+              const SizedBox(height: 22),
               gameInput,
             ],
           ],
