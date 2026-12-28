@@ -473,7 +473,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF1E293B),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.white.withOpacity(0.08)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                     ),
                     child: Row(
                       children: [
@@ -498,7 +498,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: _preserveExactLayout
-                                  ? const Color(0xFF10B981).withOpacity(0.2)
+                                  ? const Color(0xFF10B981).withValues(alpha: 0.2)
                                   : const Color(0xFF334155),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
@@ -589,7 +589,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF0F172A).withOpacity(0.05),
+                            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
                             blurRadius: 15,
                             offset: const Offset(0, 5),
                           ),
@@ -699,7 +699,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF0F172A)
-                                          .withOpacity(0.85),
+                                          .withValues(alpha: 0.85),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Row(
@@ -745,7 +745,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                       borderRadius: BorderRadius.circular(18),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF312E81).withOpacity(0.22),
+                          color: const Color(0xFF312E81).withValues(alpha: 0.22),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -821,7 +821,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                               decoration: BoxDecoration(
                                 color: active
                                     ? Colors.white
-                                    : Colors.white.withOpacity(0.12),
+                                    : Colors.white.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -851,7 +851,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                       border: Border.all(color: const Color(0xFFE2E8F0)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0F172A).withOpacity(0.04),
+                          color: const Color(0xFF0F172A).withValues(alpha: 0.04),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -1182,8 +1182,8 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isPrimary
-                  ? const Color(0xFF818CF8).withOpacity(0.4)
-                  : Colors.white.withOpacity(0.1),
+                  ? const Color(0xFF818CF8).withValues(alpha: 0.4)
+                  : Colors.white.withValues(alpha: 0.1),
             ),
           ),
           child: Row(
@@ -1191,7 +1191,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
               Container(
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.14),
+                  color: Colors.white.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: Colors.white, size: 22),
@@ -1212,7 +1212,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.7),
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 11,
                       ),
                     ),
@@ -1274,7 +1274,7 @@ class _TextScannerScreenState extends State<TextScannerScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE2E8F0).withOpacity(0.7),
+        color: const Color(0xFFE2E8F0).withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -1462,7 +1462,7 @@ class _ProCropStudioScreenState extends State<_ProCropStudioScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.07),
+                    color: Colors.white.withValues(alpha: 0.07),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -1771,19 +1771,19 @@ class _ProScannerOverlayPainter extends CustomPainter {
 
     canvas.drawPath(
       overlayPath,
-      Paint()..color = Colors.black.withOpacity(0.68),
+      Paint()..color = Colors.black.withValues(alpha: 0.68),
     );
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(cropRect, const Radius.circular(6)),
       Paint()
-        ..color = Colors.white.withOpacity(0.6)
+        ..color = Colors.white.withValues(alpha: 0.6)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2,
     );
 
     final Paint gridPaint = Paint()
-      ..color = Colors.white.withOpacity(0.22)
+      ..color = Colors.white.withValues(alpha: 0.22)
       ..strokeWidth = 1;
 
     final double thirdW = cropRect.width / 3;

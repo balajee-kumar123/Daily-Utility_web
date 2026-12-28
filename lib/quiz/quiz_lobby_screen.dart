@@ -22,7 +22,7 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
   String _selectedTopic = 'All';
   String _selectedSubject = 'All';
   int _selectedLimit = 20;
-  bool _isHindiDefault = false;
+  final bool _isHindiDefault = false;
   bool _loadingTopics = true;
   bool _startingExam = false;
   bool _isPracticeMode = false;
@@ -340,7 +340,7 @@ class _QuizLobbyScreenState extends State<QuizLobbyScreen> {
                   _loadingTopics
                       ? const LinearProgressIndicator()
                       : DropdownButtonFormField<String>(
-                          value: dropdownValue,
+                          initialValue: dropdownValue,
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: const Color(0xFFF8FAFC),

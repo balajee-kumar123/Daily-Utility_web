@@ -367,7 +367,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: _pinnedCities.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
                         itemBuilder: (context, index) {
                           final city = _pinnedCities[index];
                           final isSelected =
@@ -680,7 +680,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                               width: 72,
                               height: 72,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_, _, _) => const Icon(
                                 Icons.wb_cloudy_rounded,
                                 color: Colors.white,
                                 size: 56,
@@ -806,7 +806,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: todayHours.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     final hr = todayHours[index] as Map<String, dynamic>;
                     final timeRaw = hr['time']?.toString() ?? '';
@@ -846,7 +846,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                               hrIcon,
                               width: 34,
                               height: 34,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_, _, _) => const Icon(
                                 Icons.wb_sunny_outlined,
                                 size: 24,
                                 color: Color(0xFF4F46E5),
@@ -1186,7 +1186,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                               dIcon,
                               width: 34,
                               height: 34,
-                              errorBuilder: (_, __, ___) => const SizedBox(),
+                              errorBuilder: (_, _, _) => const SizedBox(),
                             ),
                           const SizedBox(width: 8),
                           Container(

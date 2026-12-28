@@ -124,7 +124,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFEC4899).withOpacity(0.12),
+                color: const Color(0xFFEC4899).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.draw_rounded, color: Color(0xFFEC4899), size: 22),
@@ -197,7 +197,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: tags.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final tag = tags[index];
                       final isSelected = selectedTagFilter == tag;
@@ -291,7 +291,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withOpacity(0.04),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -305,7 +305,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.06),
+                    color: Colors.black.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -370,7 +370,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
                       ? Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.6),
+                            color: Colors.white.withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
@@ -418,7 +418,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFFEC4899).withOpacity(0.1),
+              color: const Color(0xFFEC4899).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.edit_note_rounded, size: 54, color: Color(0xFFEC4899)),
@@ -592,7 +592,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
         title: Container(
           height: 38,
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
@@ -643,7 +643,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.black.withOpacity(0.06))),
+              border: Border(bottom: BorderSide(color: Colors.black.withValues(alpha: 0.06))),
             ),
             child: Row(
               children: [
@@ -651,7 +651,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -853,7 +853,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -868,7 +868,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: fontOptions.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final font = fontOptions[index];
                 final isSelected = selectedFontStyle == font;
@@ -953,7 +953,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: inkColors.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final colorVal = inkColors[index];
                       final isSelected = selectedTextColor == colorVal;
@@ -995,7 +995,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -1040,7 +1040,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: inkColors.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final colorVal = inkColors[index];
                       final isSelected = selectedInkColor == colorVal && activeBrushTool != 'Eraser';
@@ -1063,7 +1063,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha: 0.15),
                                 blurRadius: 4,
                               ),
                             ],
@@ -1133,7 +1133,7 @@ class _PremiumNoteEditorScreenState extends State<PremiumNoteEditorScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? activeColor.withOpacity(0.14) : const Color(0xFFF8FAFC),
+          color: isSelected ? activeColor.withValues(alpha: 0.14) : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? activeColor : const Color(0xFFE2E8F0),
@@ -1179,7 +1179,7 @@ class _NoteSketchPainter extends CustomPainter {
       final double opacity = (stroke['opacity'] ?? 1.0).toDouble();
 
       final Paint paint = Paint()
-        ..color = Color(colorVal).withOpacity(opacity)
+        ..color = Color(colorVal).withValues(alpha: opacity)
         ..strokeWidth = width
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round

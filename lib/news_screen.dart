@@ -171,7 +171,7 @@ class _NewsScreenState extends State<NewsScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF2563EB).withOpacity(0.1),
+                color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
@@ -308,7 +308,7 @@ class _NewsScreenState extends State<NewsScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: categories.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final Map cat = categories[index];
                       final bool isSelected =
@@ -427,7 +427,7 @@ class _NewsScreenState extends State<NewsScreen> {
           border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withOpacity(0.05),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.05),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -448,7 +448,7 @@ class _NewsScreenState extends State<NewsScreen> {
                           height: 200,
                           width: double.infinity,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
+                          errorBuilder: (_, _, _) =>
                               _buildImageFallback(height: 200),
                         )
                       : _buildImageFallback(height: 200),
@@ -569,7 +569,7 @@ class _NewsScreenState extends State<NewsScreen> {
                       width: 95,
                       height: 95,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           _buildImageFallback(width: 95, height: 95),
                     )
                   : _buildImageFallback(width: 95, height: 95),
@@ -693,7 +693,7 @@ class _NewsScreenState extends State<NewsScreen> {
                         height: 210,
                         width: double.infinity,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
                     ),
                   const SizedBox(height: 16),
