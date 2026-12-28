@@ -8,26 +8,57 @@ import 'udhari_service.dart';
 
 class UdhariMessenger {
   /// Phone contacts se 1 tap mein naam + number pick karein
-  static Future<({String name, String phone})?> pickDeviceContact() async {
+  static Future<({String name, String phone})?> pickDeviceContact({
+    BuildContext? context,
+  }) async {
+    void showMsg(String text) {
+      debugPrint('UdhariContactPicker: $text');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(text)),
+        );
+      }
+    }
+
     try {
+      final status = await FlutterContacts.permissions.request(
+        PermissionType.read,
+      );
+      final allowed = status == PermissionStatus.granted ||
+          status == PermissionStatus.limited;
+      if (!allowed) {
+        showMsg('Contacts permission allow nahi hai ($status). App Settings se on karein.');
+        return null;
+      }
+
       final id = await FlutterContacts.native.showPicker();
-      if (id == null) return null;
+      if (id == null || id.isEmpty) return null;
 
       final contact = await FlutterContacts.get(
         id,
-        properties: {ContactProperty.phone},
+        properties: {ContactProperty.name, ContactProperty.phone},
       );
-      if (contact == null) return null;
+      if (contact == null) {
+        showMsg('Contact details read nahi ho paaye.');
+        return null;
+      }
 
       final name = (contact.displayName ?? '').trim();
-      final phone = contact.phones.isNotEmpty
-          ? contact.phones.first.number.trim()
-          : '';
+      final phone =
+          contact.phones.isNotEmpty ? contact.phones.first.number.trim() : '';
+
+      if (name.isEmpty && phone.isEmpty) {
+        showMsg('Is contact mein naam ya number nahi mila.');
+        return null;
+      }
+
       return (name: name, phone: phone);
-    } catch (_) {
+    } catch (e) {
+      showMsg('Contact error: $e');
       return null;
     }
   }
+  
 
   static String _formatWhatsAppNumber(String rawPhone) {
     final digits = rawPhone.replaceAll(RegExp(r'\D'), '');

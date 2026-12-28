@@ -537,7 +537,7 @@ class _AddPartyDialogState extends State<_AddPartyDialog> {
   }
 
   Future<void> _pickFromContacts() async {
-    final picked = await UdhariMessenger.pickDeviceContact();
+    final picked = await UdhariMessenger.pickDeviceContact(context: context);
     if (!mounted || picked == null) return;
     setState(() {
       if (picked.name.isNotEmpty) _nameCtrl.text = picked.name;
