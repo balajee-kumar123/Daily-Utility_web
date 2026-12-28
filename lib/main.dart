@@ -15,6 +15,7 @@ import 'typing_screen.dart';
 import 'bmi_screen.dart';
 import 'calculator_hub_screen.dart';
 import 'expense_screen.dart';
+import 'udhari_screen.dart';
 import 'image_resizer_screen.dart';
 import 'measurement_screen.dart';
 import 'news_screen.dart';
@@ -173,6 +174,15 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       icon: Icons.account_balance_wallet_rounded,
       color: const Color(0xFF10B981),
       screenBuilder: () => const ExpenseScreen(),
+    ),
+    ToolItem(
+      id: 'udhari',
+      title: 'Udhari Khata',
+      subtitle: 'Lena-dena & WhatsApp remind',
+      category: 'Finance',
+      icon: Icons.menu_book_rounded,
+      color: const Color(0xFF0F766E),
+      screenBuilder: () => const UdhariScreen(),
     ),
     ToolItem(
       id: 'todo',
