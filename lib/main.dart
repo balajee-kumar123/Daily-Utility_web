@@ -601,7 +601,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: categories.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
                         itemBuilder: (context, index) {
                           final cat = categories[index];
                           final isSelected = selectedCategory == cat;
@@ -919,7 +919,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                             boxShadow: [
                               BoxShadow(
                                 color: const Color(0xFF1E3A8A)
-                                    .withOpacity(0.15),
+                                    .withValues(alpha: 0.15),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -1012,7 +1012,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                         width: 115,
                                         height: 120,
                                         fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
+                                        errorBuilder: (_, _, _) =>
                                             _buildNewsThumbFallback(),
                                       )
                                     : _buildNewsThumbFallback(),
@@ -1063,7 +1063,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
           border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withOpacity(0.03),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -1079,7 +1079,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: tool.color.withOpacity(0.12),
+                    color: tool.color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(tool.icon, color: tool.color, size: 24),
